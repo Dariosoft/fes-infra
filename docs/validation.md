@@ -100,7 +100,37 @@ unset RMQ_PASSWORD
 Deleting a `Completed` `rabbitmq-topology` `Job` and applying the overlay again must leave the same
 exchanges, queues and bindings without duplicates or `PRECONDITION_FAILED`.
 
-On a clean cluster, `make deploy` must apply the platform and the topology Job before creating the
-application pods. During that window `order-api` and `catalog-api` remain in `Init` with
+On a clean cluster, `make deploy` must apply the platform and the topology Job before creating
+the application pods. During that window `order-api` and `catalog-api` remain in `Init` with
 `wait-for-rabbitmq-topology-job` / `wait-for-rabbitmq-topology`; once the Job is `Completed`, both
 main containers start and the queues show a consumer.
+
+## Async payments (spec 006)
+
+Static checks do not need a cluster:
+
+```bash
+kustomize build --load-restrictor LoadRestrictionsNone kubernetes/overlays/minikube | grep -c 'payments.events'
+kustomize build --load-restrictor LoadRestrictionsNone kubernetes/overlays/minikube | grep -c 'payment.process'
+kustomize build --load-restrictor LoadRestrictionsNone kubernetes/overlays/minikube | grep -c 'stock.release'
+make validate
+make lint
+make policy
+make consistency
+```
+
+In Minikube, after `make deploy`:
+
+```bash
+kubectl -n platform wait --for=condition=complete --timeout=300s job/rabbitmq-topology
+kubectl -n platform wait --for=condition=complete --timeout=300s job/kafka-topology
+kubectl -n platform logs job/kafka-topology
+kubectl -n apps get deploy payment-api -o jsonpath='{range .items[*]}{.metadata.name}{" init="}{.spec.template.spec.initContainers[*].name}{"\n"}{end}'
+```
+
+Expect the exchange `payments`, the queues `payment.process` (and `.retry`, `.dlq`), `stock.release`
+(and `.retry`, `.dlq`), and the topic `payments.events` with 3 partitions and a 7-day retention.
+`payment-api` must wait for both topology Jobs before its main container starts. Publish a
+`payment.process` command through the management API and confirm the webhook endpoint
+`POST /payments/webhooks/{provider}` returns `202` and the payment event appears in
+`payments.events`.

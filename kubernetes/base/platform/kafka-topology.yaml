@@ -7,7 +7,7 @@ data:
     set -euo pipefail
 
     BROKER="kafka.platform.svc.cluster.local:9092"
-    TOPIC="orders.events"
+    TOPICS="orders.events payments.events"
 
     echo "Waiting for Kafka at ${BROKER}..."
     for attempt in $(seq 1 60); do
@@ -21,17 +21,19 @@ data:
       sleep 2
     done
 
-    /opt/kafka/bin/kafka-topics.sh --bootstrap-server "${BROKER}" \
-      --create --if-not-exists \
-      --topic "${TOPIC}" \
-      --partitions 3 \
-      --replication-factor 1
+    for TOPIC in ${TOPICS}; do
+      /opt/kafka/bin/kafka-topics.sh --bootstrap-server "${BROKER}" \
+        --create --if-not-exists \
+        --topic "${TOPIC}" \
+        --partitions 3 \
+        --replication-factor 1
 
-    /opt/kafka/bin/kafka-configs.sh --bootstrap-server "${BROKER}" \
-      --alter --entity-type topics --entity-name "${TOPIC}" \
-      --add-config retention.ms=604800000,cleanup.policy=delete
+      /opt/kafka/bin/kafka-configs.sh --bootstrap-server "${BROKER}" \
+        --alter --entity-type topics --entity-name "${TOPIC}" \
+        --add-config retention.ms=604800000,cleanup.policy=delete
 
-    /opt/kafka/bin/kafka-topics.sh --bootstrap-server "${BROKER}" --describe --topic "${TOPIC}"
+      /opt/kafka/bin/kafka-topics.sh --bootstrap-server "${BROKER}" --describe --topic "${TOPIC}"
+    done
 ---
 apiVersion: batch/v1
 kind: Job
