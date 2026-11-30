@@ -32,6 +32,7 @@ data:
     EXCHANGES = (
         ("orders", "topic"),
         ("stock", "topic"),
+        ("payments", "topic"),
     )
 
     QUEUES = (
@@ -89,6 +90,44 @@ data:
             "order.stock-results.dlq",
             {"x-message-ttl": 1209600000},
         ),
+        (
+            "payment.process",
+            {
+                "x-dead-letter-exchange": DEFAULT_EXCHANGE,
+                "x-dead-letter-routing-key": "payment.process.retry",
+            },
+        ),
+        (
+            "payment.process.retry",
+            {
+                "x-message-ttl": 30000,
+                "x-dead-letter-exchange": DEFAULT_EXCHANGE,
+                "x-dead-letter-routing-key": "payment.process",
+            },
+        ),
+        (
+            "payment.process.dlq",
+            {"x-message-ttl": 1209600000},
+        ),
+        (
+            "stock.release",
+            {
+                "x-dead-letter-exchange": DEFAULT_EXCHANGE,
+                "x-dead-letter-routing-key": "stock.release.retry",
+            },
+        ),
+        (
+            "stock.release.retry",
+            {
+                "x-message-ttl": 30000,
+                "x-dead-letter-exchange": DEFAULT_EXCHANGE,
+                "x-dead-letter-routing-key": "stock.release",
+            },
+        ),
+        (
+            "stock.release.dlq",
+            {"x-message-ttl": 1209600000},
+        ),
     )
 
     BINDINGS = (
@@ -96,6 +135,8 @@ data:
         ("seller.notify", "orders", "order.placed"),
         ("order.stock-results", "stock", "stock.reserved"),
         ("order.stock-results", "stock", "stock.rejected"),
+        ("payment.process", "payments", "payment.process"),
+        ("stock.release", "orders", "stock.release"),
     )
 
 
