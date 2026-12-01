@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 . "$(dirname "$0")/../lib/common.sh"
 
-CPUS=${MINIKUBE_CPUS:-6}
+CPUS=${MINIKUBE_CPUS:-8}
 MEMORY=${MINIKUBE_MEMORY:-12288}
 
 docker info >/dev/null
@@ -18,6 +18,7 @@ kubectl --context "$PROFILE" -n kube-system patch deployment metrics-server --ty
 kubectl --context "$PROFILE" -n kube-system rollout status deployment/metrics-server --timeout=300s
 
 kubectl --context "$PROFILE" apply -f "$INFRA_ROOT/kubernetes/base/namespaces.yaml"
+kubectl --context "$PROFILE" label namespace apps pod-security.kubernetes.io/enforce=privileged --overwrite >/dev/null
 log_info "Cluster namespaces are ready."
 
 ip=$(minikube --profile "$PROFILE" ip)

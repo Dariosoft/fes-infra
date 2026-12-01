@@ -30,11 +30,11 @@ spec:
             - {name: RABBITMQ_DEFAULT_PASS, valueFrom: {secretKeyRef: {name: platform-secrets, key: rabbitmq-password}}}
             - {name: RABBITMQ_DEFAULT_VHOST, value: friendly}
           startupProbe: {exec: {command: [rabbitmq-diagnostics, -q, ping]}, failureThreshold: 30, periodSeconds: 5, timeoutSeconds: 10}
-          readinessProbe: {exec: {command: [rabbitmq-diagnostics, -q, check_running]}, periodSeconds: 10, timeoutSeconds: 10}
-          livenessProbe: {exec: {command: [rabbitmq-diagnostics, -q, ping]}, periodSeconds: 20, timeoutSeconds: 10}
+          readinessProbe: {exec: {command: [rabbitmq-diagnostics, -q, check_running]}, periodSeconds: 10, timeoutSeconds: 10, failureThreshold: 6}
+          livenessProbe: {exec: {command: [rabbitmq-diagnostics, -q, ping]}, periodSeconds: 20, timeoutSeconds: 10, failureThreshold: 6}
           resources:
-            requests: {cpu: 100m, memory: 256Mi}
-            limits: {cpu: 500m, memory: 768Mi}
+            requests: {cpu: 200m, memory: 256Mi}
+            limits: {cpu: "1", memory: 1Gi}
           securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
           volumeMounts: [{name: data, mountPath: /var/lib/rabbitmq}]
   volumeClaimTemplates:

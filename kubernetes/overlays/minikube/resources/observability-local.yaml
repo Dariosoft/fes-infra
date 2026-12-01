@@ -179,7 +179,7 @@ data:
       "title": "Friendly E-Shop Overview",
       "uid": "friendly-e-shop-overview",
       "schemaVersion": 41,
-      "refresh": "10s",
+      "refresh": "30s",
       "time": {"from": "now-1h", "to": "now"},
       "panels": [
         {"id": 1, "type": "timeseries", "title": "HTTP request rate", "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "targets": [{"expr": "sum by (application) (rate(http_server_requests_seconds_count[5m]))", "legendFormat": "{{application}}"}]},
