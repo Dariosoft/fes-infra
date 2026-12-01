@@ -1,6 +1,6 @@
 SHELL := /usr/bin/env bash
 
-.PHONY: bootstrap doctor minikube-create start stop images-build deploy status smoke-test tunnel observability backup restore backup-images restore-images validate lint policy consistency verify destroy
+.PHONY: bootstrap doctor minikube-create start stop remount images-build deploy status smoke-test tunnel observability backup restore backup-images restore-images validate lint policy consistency verify destroy
 
 # Installs the required local CLI tools with Homebrew.
 bootstrap:
@@ -21,6 +21,11 @@ start:
 # Stops the Minikube profile, the source mount, and the tunnel. Disk data is kept.
 stop:
 	./scripts/cluster/stop.sh
+
+# Restarts the Minikube 9p source mount and the applications after EBADF errors.
+remount:
+	./scripts/cluster/mount.sh
+	./scripts/deploy/start-apps-in-batches.sh
 
 # Builds all application container images inside Minikube.
 images-build:

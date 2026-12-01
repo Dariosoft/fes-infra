@@ -31,9 +31,23 @@ spec:
           image: prom/prometheus:v3.14.0
           args: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus, --storage.tsdb.retention.time=24h, --web.enable-lifecycle]
           ports: [{name: http, containerPort: 9090}]
-          readinessProbe: {httpGet: {path: /-/ready, port: http}}
-          livenessProbe: {httpGet: {path: /-/healthy, port: http}}
-          resources: {requests: {cpu: 100m, memory: 256Mi}, limits: {cpu: 500m, memory: 768Mi}}
+          startupProbe:
+            httpGet: {path: /-/healthy, port: http}
+            failureThreshold: 30
+            periodSeconds: 5
+          readinessProbe:
+            httpGet: {path: /-/ready, port: http}
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            httpGet: {path: /-/healthy, port: http}
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 6
+          resources:
+            requests: {cpu: 200m, memory: 256Mi}
+            limits: {cpu: "1", memory: 1Gi}
           securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
           volumeMounts: [{name: config, mountPath: /etc/prometheus, readOnly: true}, {name: data, mountPath: /prometheus}]
       volumes: [{name: config, configMap: {name: prometheus-config}}, {name: data, emptyDir: {}}]
@@ -193,8 +207,17 @@ spec:
             - {name: GF_SECURITY_ADMIN_USER, value: admin}
             - {name: GF_SECURITY_ADMIN_PASSWORD, valueFrom: {secretKeyRef: {name: observability-secrets, key: grafana-admin-password}}}
             - {name: GF_AUTH_ANONYMOUS_ENABLED, value: "false"}
-          readinessProbe: {httpGet: {path: /api/health, port: http}}
-          resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {cpu: 400m, memory: 512Mi}}
+            - {name: GF_ANALYTICS_REPORTING_ENABLED, value: "false"}
+            - {name: GF_ANALYTICS_CHECK_FOR_UPDATES, value: "false"}
+            - {name: GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES, value: "false"}
+          readinessProbe:
+            httpGet: {path: /api/health, port: http}
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 6
+          resources:
+            requests: {cpu: 200m, memory: 256Mi}
+            limits: {cpu: "1", memory: 1Gi}
           securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
           volumeMounts:
             - {name: provisioning, mountPath: /etc/grafana/provisioning/datasources, readOnly: true}

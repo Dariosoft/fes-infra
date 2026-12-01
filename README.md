@@ -29,6 +29,12 @@ Java live images are built with the Maven Central mirror in
 with an error if one is missing, so a failed `minikube image build` cannot leave pods in
 `ErrImageNeverPull`.
 
+If the live-reload pods log `EBADF` or `Bad file descriptor`, the Minikube 9p source
+mount is broken. Run `make remount`: it checks the mount with a deep `stat`/`find`
+probe, restarts the userspace mount when needed, and then restarts the applications in
+batches. Hostinger uses prebuilt images without the 9p mount, so this failure mode does
+not apply there.
+
 Local endpoints:
 
 | Endpoint | URL |
