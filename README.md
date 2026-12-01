@@ -57,6 +57,21 @@ kubectl -n platform port-forward service/rabbitmq 15672:15672
 kubectl -n platform port-forward service/minio 9001:9001
 ```
 
+## Seed demo catalog
+
+With the applications running, create N published demo products distributed evenly across
+all existing accounts:
+
+```bash
+make seed-products COUNT=200
+```
+
+The command reads account IDs from the `accounts` database, creates each product through
+`catalog-api`, publishes it, and generates a tiny representative SVG image for its category.
+It uses a temporary port-forward to `catalog-api`; override `SEED_CATALOG_PORT` when that port
+is busy. Product names include a `SEED_RUN_ID` timestamp so repeated runs do not duplicate names;
+set a readable label with `SEED_RUN_ID=lanzamiento`, or `SEED_PREFIX=""` to omit `Demo`.
+
 ## Use production
 
 See `docs/architecture.md`, `docs/stack.md`, `docs/secrets.md`, `docs/backups.md`, `docs/hostinger.md`, `docs/validation.md` and `docs/IMPLEMENTATION_PLAN.md` before changing the production-oriented template.

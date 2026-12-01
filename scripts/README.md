@@ -46,3 +46,4 @@ Automatización de `fes-infra`, agrupada por responsabilidad. Cada script es inv
 | `checks/smoke-test.sh` | Prueba HTTP de las rutas públicas. |
 | `checks/status.sh` | Muestra pods, Ingress y PVC. |
 | `tools/observability.sh` | Port-forward de Grafana. |
+| `tools/seed-products.sh` | Crea N productos demo publicados, repartidos entre todas las cuentas. |

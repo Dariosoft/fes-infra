@@ -1,6 +1,6 @@
 SHELL := /usr/bin/env bash
 
-.PHONY: bootstrap doctor minikube-create start stop remount images-build deploy status smoke-test tunnel observability backup restore backup-images restore-images validate lint policy consistency verify destroy
+.PHONY: bootstrap doctor minikube-create start stop remount images-build deploy status smoke-test tunnel observability seed-products backup restore backup-images restore-images validate lint policy consistency verify destroy
 
 # Installs the required local CLI tools with Homebrew.
 bootstrap:
@@ -54,6 +54,11 @@ tunnel:
 # Opens a local port-forward to the Grafana interface.
 observability:
 	./scripts/tools/observability.sh
+
+# Creates COUNT published demo products distributed among all existing accounts.
+seed-products:
+	@test -n "$(COUNT)" || (echo "Use make seed-products COUNT=<n>"; exit 1)
+	./scripts/tools/seed-products.sh "$(COUNT)"
 
 # Backs up the PostgreSQL databases to MinIO.
 backup:
