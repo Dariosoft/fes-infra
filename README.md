@@ -16,6 +16,19 @@ make smoke-test
 
 The Minikube profile uses 6 CPUs and 8 GiB RAM by default. Override them with `MINIKUBE_CPUS` and `MINIKUBE_MEMORY`.
 
+`make deploy` and `make start` start the applications in batches defined in
+`scripts/deploy/app-start-batches.conf`; each batch must become Ready before the next one
+starts, so the single node does not compile several Java services or run several dev
+servers at once. In Minikube, the application Deployments use `strategy: Recreate` and
+more tolerant startup/liveness/readiness probes to avoid overlapping pods and restarts
+during live-reload builds.
+
+Java live images are built with the Maven Central mirror in
+`scripts/build/maven-settings.xml` because Maven Central rate-limits repeated image builds
+(HTTP 429). `deploy.sh` verifies every app image in containerd after building it and stops
+with an error if one is missing, so a failed `minikube image build` cannot leave pods in
+`ErrImageNeverPull`.
+
 Local endpoints:
 
 | Endpoint | URL |

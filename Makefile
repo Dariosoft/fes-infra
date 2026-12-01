@@ -14,7 +14,7 @@ doctor:
 minikube-create:
 	./scripts/cluster/create.sh
 
-# Starts a stopped Minikube profile and mounts the local checkouts again.
+# Starts a stopped Minikube profile, mounts the checkouts and starts applications in batches.
 start:
 	./scripts/cluster/start.sh
 

@@ -9,5 +9,7 @@ fi
 
 "$INFRA_ROOT/scripts/cluster/create.sh"
 "$INFRA_ROOT/scripts/cluster/mount.sh"
+log_info "Starting applications in batches"
+"$INFRA_ROOT/scripts/deploy/start-apps-in-batches.sh"
 log_info "Minikube profile '$PROFILE' is running with the local checkouts mounted."
 log_info "Run make tunnel if you use the local HTTPS names."
