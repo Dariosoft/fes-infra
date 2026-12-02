@@ -1,0 +1,13 @@
+- op: add
+  path: /spec/template/spec/volumes/-
+  value:
+    name: frontend-config
+    configMap:
+      name: frontend-config
+- op: add
+  path: /spec/template/spec/containers/0/volumeMounts/-
+  value:
+    name: frontend-config
+    mountPath: /usr/share/nginx/html/config.js
+    subPath: config.js
+    readOnly: true

@@ -12,6 +12,7 @@ resources:
   - network-policy.yaml
   - cert-manager.yaml
   - observability.yaml
+  - frontend-config.yaml
 patches:
   - path: otel-config-patch.yaml
   - path: account-api-env-patch.yaml
@@ -21,6 +22,10 @@ patches:
     path: image-pull-secrets-patch.yaml
   - target: {kind: StatefulSet, name: minio, namespace: platform}
     path: image-pull-secrets-patch.yaml
+  - target: {kind: Deployment, name: client-web, namespace: apps}
+    path: frontend-config-patch.yaml
+  - target: {kind: Deployment, name: panel-web, namespace: apps}
+    path: frontend-config-patch.yaml
 images:
   - {name: friendly-e-shop/account-api, newName: ghcr.io/dariosoft/account-api, newTag: 0.1.0}
   - {name: friendly-e-shop/catalog-api, newName: ghcr.io/dariosoft/catalog-api, newTag: 0.1.0}

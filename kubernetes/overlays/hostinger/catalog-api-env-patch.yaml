@@ -10,6 +10,6 @@ spec:
         - name: catalog-api
           env:
             - name: PUBLIC_API_BASE_URL
-              value: https://api.REPLACE_BASE_DOMAIN
+              value: https://api.friendly-e-shop.cloud
             - name: BROWSER_ORIGINS
-              value: https://market.REPLACE_BASE_DOMAIN
+              value: https://market.friendly-e-shop.cloud

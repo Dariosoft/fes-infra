@@ -10,10 +10,10 @@ spec:
         - name: account-api
           env:
             - name: SESSION_COOKIE_DOMAIN
-              value: .REPLACE_BASE_DOMAIN
+              value: .friendly-e-shop.cloud
             - name: SESSION_COOKIE_SECURE
               value: "true"
             - name: BROWSER_ORIGINS
-              value: https://market.REPLACE_BASE_DOMAIN,https://panel.REPLACE_BASE_DOMAIN
+              value: https://market.friendly-e-shop.cloud,https://panel.friendly-e-shop.cloud
             - name: PUBLIC_API_BASE_URL
-              value: https://api.REPLACE_BASE_DOMAIN
+              value: https://api.friendly-e-shop.cloud

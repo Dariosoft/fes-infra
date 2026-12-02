@@ -7,14 +7,14 @@ metadata:
 spec:
   ingressClassName: traefik
   tls:
-    - hosts: [market.REPLACE_BASE_DOMAIN, panel.REPLACE_BASE_DOMAIN, api.REPLACE_BASE_DOMAIN]
+    - hosts: [market.friendly-e-shop.cloud, panel.friendly-e-shop.cloud, api.friendly-e-shop.cloud]
       secretName: friendly-e-shop-tls
   rules:
-    - host: market.REPLACE_BASE_DOMAIN
+    - host: market.friendly-e-shop.cloud
       http: {paths: [{path: /, pathType: Prefix, backend: {service: {name: client-web, port: {number: 8080}}}}]}
-    - host: panel.REPLACE_BASE_DOMAIN
+    - host: panel.friendly-e-shop.cloud
       http: {paths: [{path: /, pathType: Prefix, backend: {service: {name: panel-web, port: {number: 8080}}}}]}
-    - host: api.REPLACE_BASE_DOMAIN
+    - host: api.friendly-e-shop.cloud
       http:
         paths:
           - {path: /accounts, pathType: Prefix, backend: {service: {name: account-api, port: {number: 8080}}}}
