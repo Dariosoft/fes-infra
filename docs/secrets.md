@@ -8,7 +8,7 @@ Hostinger uses `secrets.placeholder.yaml` only so the template can be rendered a
 
 1. Generate an age key with `age-keygen -o ~/.config/sops/age/keys.txt`.
 2. Copy its public recipient into `.sops.yaml` or export it as `AGE_RECIPIENT`.
-3. Replace every placeholder in `kubernetes/overlays/hostinger/secrets.placeholder.yaml` (including Google OAuth keys).
+3. Replace every placeholder in `kubernetes/overlays/hostinger/secrets.placeholder.yaml` (including Google OAuth keys). The `ghcr-pull-secret` entries in `apps` and `platform` take a GitHub token with `read:packages`; fill `.dockerconfigjson` with a valid docker config for `ghcr.io` (the `auth` value is base64 of `username:token`).
 4. Run `AGE_RECIPIENT=age1... ./scripts/secrets/encrypt.sh`.
 5. Replace `secrets.placeholder.yaml` with `secrets.enc.yaml` in the Hostinger kustomization for the real deploy.
 6. Render secrets at deployment time with `sops --decrypt`; never commit plaintext or the private age key.

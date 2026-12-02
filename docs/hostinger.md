@@ -8,7 +8,12 @@ Before deployment:
 2. Replace `REPLACE_GITHUB_OWNER`, `REPLACE_BASE_DOMAIN` and `REPLACE_EMAIL`. The same
    `REPLACE_BASE_DOMAIN` marker also resolves the Storefront origin that `catalog-api` receives in
    `BROWSER_ORIGINS` (`catalog-api-env-patch.yaml`), so both stay on the environment's own domain.
-3. Publish multi-architecture application images to GHCR.
+3. Publish the application images to GHCR. Each service repository publishes
+   `ghcr.io/dariosoft/<service>:0.1.0` for `linux/amd64` on push to `main`, on a
+   `v*` tag, or manually (see `.github/workflows/publish-image.yml`); `fes-infra`
+   publishes the MinIO image. The overlay attaches `ghcr-pull-secret`, so create
+   a GitHub token with `read:packages` and fill the two `ghcr-pull-secret`
+   entries described in `docs/secrets.md` even while the packages are public.
 4. Install K3s and cert-manager.
 5. Create encrypted SOPS secrets.
 6. Point DNS records (`market`, `panel`, `api`, `grafana`) at the VPS IPv4 address.
