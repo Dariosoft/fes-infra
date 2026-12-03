@@ -26,7 +26,7 @@ $(git ls-files '*.enc.yaml')
 EOF
 
 # stringData en claro sólo se admite en el overlay local y en el placeholder.
-plaintext=$(grep -rl 'stringData:' kubernetes/ | grep -vE 'overlays/minikube|secrets\.placeholder\.yaml' || true)
+plaintext=$(grep -rl 'stringData:' kubernetes/ | grep -vE 'overlays/minikube|secrets\.placeholder\.yaml|\.enc\.yaml$' || true)
 if [ -n "$plaintext" ]; then
   log_error "stringData en claro fuera del overlay local y del placeholder:"
   printf '%s\n' "$plaintext" >&2
