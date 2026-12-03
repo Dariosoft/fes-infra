@@ -153,9 +153,9 @@ Never commit the real credentials in clear text, and never reuse `minio-root-*` 
 - `catalog-api` public URL and browser origin (overlay env patches
   `patches/catalog-api/env-patch.yaml` and `catalog-api-env-patch.yaml`):
   - `PUBLIC_API_BASE_URL=https://api.friendly-e-shop.duckdns.org` (Minikube)
-  - `PUBLIC_API_BASE_URL=https://api.REPLACE_BASE_DOMAIN` (Hostinger)
+  - `PUBLIC_API_BASE_URL=https://api.friendly-e-shop.cloud` (Hostinger)
   - `BROWSER_ORIGINS=https://market.friendly-e-shop.duckdns.org` (Minikube)
-  - `BROWSER_ORIGINS=https://market.REPLACE_BASE_DOMAIN` (Hostinger)
+  - `BROWSER_ORIGINS=https://market.friendly-e-shop.cloud` (Hostinger)
 
   `BROWSER_ORIGINS` carries a single Storefront origin (scheme and host, no path or trailing
   slash). It is public configuration delivered as a literal `value:`, not a Secret: it requires no

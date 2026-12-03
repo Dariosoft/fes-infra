@@ -270,7 +270,7 @@ La conversación separó responsabilidades: **Kustomize configura lo que vive de
 | **Service** | ClusterIP / headless | DNS interno (`*.svc.cluster.local`) | [Service](https://kubernetes.io/docs/concepts/services-networking/service/) |
 | **Probes** | startup / readiness / liveness | Health de apps, PostgreSQL, RabbitMQ y Collector | [Probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/) |
 | **Resource requests/limits** | CPU/RAM por contenedor | Evita que un servicio ahogue al nodo único | [Resource management](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/) |
-| **GHCR** | tags `0.1.0` (owner placeholder) | Registry de imágenes para Hostinger, elegido por ser cloud-agnostic | [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry) |
+| **GHCR** | tags `0.1.0` (`ghcr.io/dariosoft/<svc>`) | Registry de imágenes para Hostinger, elegido por ser cloud-agnostic | [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry) |
 | **Helm** | CLI del Brewfile | Instalado por `make bootstrap`; **los manifiestos no usan charts** (se despliega con Kustomize) | [Helm](https://helm.sh/docs/) |
 
 `enable_vps_provisioning` queda en `false`: un `apply` con el recurso habilitado puede comprar VPS; un destroy puede cancelar la suscripción.
@@ -307,7 +307,7 @@ La conversación pidió secretos y permisos mínimos, y separar ambientes con ov
 | **SOPS** | CLI del Brewfile; `.sops.yaml` | Cifra `kubernetes/overlays/hostinger/*.enc.yaml` | [SOPS](https://getsops.io/) |
 | **age** | CLI del Brewfile; `AGE_RECIPIENT` | Clave asimétrica con la que SOPS cifra | [age](https://github.com/FiloSottile/age) |
 | **K3s secrets encryption** | `--secrets-encryption` | Cifra Secrets en etcd del nodo Hostinger | [Secrets encryption](https://docs.k3s.io/security/secrets-encryption) |
-| **Kustomize `images`** | overlay Hostinger | Reescribe `friendly-e-shop/<svc>:dev` a `ghcr.io/<owner>/<svc>:0.1.0` | [images](https://kubectl.docs.kubernetes.io/references/kustomize/kustomization/images/) |
+| **Kustomize `images`** | overlay Hostinger | Reescribe `friendly-e-shop/<svc>:dev` a `ghcr.io/dariosoft/<svc>:0.1.0` | [images](https://kubectl.docs.kubernetes.io/references/kustomize/kustomization/images/) |
 | **`HOSTINGER_API_TOKEN`** | env para Terraform | Autenticación del provider | [Hostinger provider](https://registry.terraform.io/providers/hostinger/hostinger/latest/docs) |
 | **SSH Ed25519** | `ssh_public_key` en Terraform | Acceso al VPS | [OpenSSH](https://www.openssh.com/manual.html) |
 
