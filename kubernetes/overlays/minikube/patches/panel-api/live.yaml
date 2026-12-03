@@ -6,15 +6,10 @@ metadata:
 spec:
   template:
     spec:
-      initContainers:
-        - name: migrate
-          image: friendly-e-shop/panel-api:live
-          volumeMounts:
-            - {name: project, mountPath: /app/src, subPath: src, readOnly: true}
       containers:
         - name: panel-api
           image: friendly-e-shop/panel-api:live
-          command: ["sh", "-c", "python src/manage.py migrate --noinput && exec python src/manage.py runserver 0.0.0.0:8000"]
+          command: ["python", "src/manage.py", "runserver", "0.0.0.0:8000"]
           securityContext:
             readOnlyRootFilesystem: false
           resources:
