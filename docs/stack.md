@@ -98,7 +98,7 @@ La conversación de diseño pidió **una instancia PostgreSQL con bases y usuari
 
 | Tecnología | Versión | Función en este proyecto | Documentación |
 |---|---|---|---|
-| **PostgreSQL** | `postgres:18.4-alpine3.24` | Única instancia; bases `accounts`, `catalog`, `orders` y `payments` con usuarios propios | [PostgreSQL 18](https://www.postgresql.org/docs/18/) |
+| **PostgreSQL** | `postgres:18.4-alpine3.24` | Única instancia; bases `accounts`, `catalog`, `orders`, `payments`, `analytics` y `notifications` con usuarios propios | [PostgreSQL 18](https://www.postgresql.org/docs/18/) |
 | **PostgreSQL JDBC** | driver `org.postgresql:postgresql` (BOM de Spring) | Conexión `jdbc:postgresql://...` desde las APIs Java | [PostgreSQL JDBC](https://jdbc.postgresql.org/documentation/) |
 | **JDBC** | API de Java SE | Contrato de acceso SQL usado por Spring / Hibernate | [JDBC](https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/package-summary.html) |
 | **Flyway** | `flyway-core` + `flyway-database-postgresql` (BOM de Spring) | Migraciones SQL al arrancar las APIs Java (`V1__*.sql`) | [Flyway](https://documentation.red-gate.com/flyway) |
