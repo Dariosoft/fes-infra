@@ -1,4 +1,4 @@
 creation_rules:
-  - path_regex: kubernetes/overlays/hostinger/.*\.enc\.yaml$
+  - path_regex: kubernetes/overlays/hostinger/secrets\.(placeholder|enc)\.yaml$
     encrypted_regex: ^(data|stringData)$
     age: age1REPLACE_WITH_YOUR_PUBLIC_RECIPIENT

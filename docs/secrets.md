@@ -7,10 +7,16 @@ A real Google OAuth client can live as `client_secret_*.apps.googleusercontent.c
 Hostinger uses `secrets.placeholder.yaml` only so the template can be rendered and validated. Do not deploy those values. That includes `google-client-id` and `google-client-secret`: production values must never sit in cleartext in the versioned deploy source of truth.
 
 1. Generate an age key with `age-keygen -o ~/.config/sops/age/keys.txt`.
-2. Copy its public recipient into `.sops.yaml` or export it as `AGE_RECIPIENT`.
-3. Replace every placeholder in `kubernetes/overlays/hostinger/secrets.placeholder.yaml` (including Google OAuth keys).
-4. Run `AGE_RECIPIENT=age1... ./scripts/secrets/encrypt.sh`.
-5. Replace `secrets.placeholder.yaml` with `secrets.enc.yaml` in the Hostinger kustomization for the real deploy.
-6. Render secrets at deployment time with `sops --decrypt`; never commit plaintext or the private age key.
+2. Put its public recipient in `.sops.yaml` (`creation_rules[].age`). The rule must match `kubernetes/overlays/hostinger/secrets\.(placeholder|enc)\.yaml$`; alternatively export `AGE_RECIPIENT`.
+3. Replace every placeholder in `kubernetes/overlays/hostinger/secrets.placeholder.yaml` (Google OAuth, Grafana admin password and the two `ghcr-pull-secret` entries). The GHCR entries take a GitHub token with `read:packages`; `.dockerconfigjson` is a docker config for `ghcr.io` (`auth` is base64 of `username:token`).
+4. Run `AGE_RECIPIENT=age1... ./scripts/secrets/encrypt.sh`. It writes `kubernetes/overlays/hostinger/secrets.enc.yaml`.
+5. Restore the placeholder to `REPLACE_ME` with `git checkout -- kubernetes/overlays/hostinger/secrets.placeholder.yaml`. Commit `.sops.yaml` and `secrets.enc.yaml`; never commit plaintext or the private age key.
+6. The Hostinger kustomization does not include `secrets.placeholder.yaml`. Apply the decrypted secrets before the overlay:
+
+   ```bash
+   export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"   # macOS: SOPS does not search ~/.config by default
+   kubectl apply -f kubernetes/base/namespaces.yaml
+   sops -d kubernetes/overlays/hostinger/secrets.enc.yaml | kubectl apply -f -
+   ```
 
 Grafana's admin password is `grafana-admin-password` in `observability-secrets`.

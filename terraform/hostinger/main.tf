@@ -33,6 +33,7 @@ resource "hostinger_vps" "friendly_e_shop" {
 
   lifecycle {
     prevent_destroy = true
+    ignore_changes  = [ssh_key_ids, post_install_script_id]
     precondition {
       condition     = var.data_center_id > 0 && var.template_id > 0 && !startswith(var.plan, "REPLACE_")
       error_message = "Replace plan, data_center_id and template_id with values returned by the Hostinger API."

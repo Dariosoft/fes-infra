@@ -102,11 +102,23 @@ Repeating it never duplicates the bucket and never fails when the bucket, policy
 exist. It reads the root credentials from `platform-secrets` (administration only) and the
 dedicated credentials from `app-secrets`.
 
-### Hostinger: manual procedure
+### Hostinger: portable script (preferred)
 
-There is no automatic script for Hostinger. Run the equivalent `mc` commands with the MinIO admin
-alias (replace `<admin-user>` / `<admin-password>` with the root credentials from the rendered
-secret):
+`scripts/storage/ensure-bucket.sh` works against any cluster because it uses `kubectl
+port-forward` and `mc`. After the platform is deployed and the secrets are applied, point
+`KUBECONFIG` at the production cluster and run it:
+
+```bash
+KUBECONFIG=~/.kube/friendly-e-shop.yaml ./scripts/storage/ensure-bucket.sh
+```
+
+It reads the root credentials from `platform-secrets` for administration and the dedicated
+credentials from `app-secrets`, creates the bucket, policy and user, and is safe to run again.
+
+### Hostinger: manual `mc` alternative
+
+If you prefer to reach MinIO outside the cluster, use the MinIO admin alias (replace
+`<admin-user>` / `<admin-password>` with the root credentials from the rendered secret):
 
 ```bash
 mc alias set minio https://minio.<base-domain> <admin-user> <admin-password>
@@ -141,9 +153,9 @@ Never commit the real credentials in clear text, and never reuse `minio-root-*` 
 - `catalog-api` public URL and browser origin (overlay env patches
   `patches/catalog-api/env-patch.yaml` and `catalog-api-env-patch.yaml`):
   - `PUBLIC_API_BASE_URL=https://api.friendly-e-shop.duckdns.org` (Minikube)
-  - `PUBLIC_API_BASE_URL=https://api.REPLACE_BASE_DOMAIN` (Hostinger)
+  - `PUBLIC_API_BASE_URL=https://api.friendly-e-shop.cloud` (Hostinger)
   - `BROWSER_ORIGINS=https://market.friendly-e-shop.duckdns.org` (Minikube)
-  - `BROWSER_ORIGINS=https://market.REPLACE_BASE_DOMAIN` (Hostinger)
+  - `BROWSER_ORIGINS=https://market.friendly-e-shop.cloud` (Hostinger)
 
   `BROWSER_ORIGINS` carries a single Storefront origin (scheme and host, no path or trailing
   slash). It is public configuration delivered as a literal `value:`, not a Secret: it requires no
