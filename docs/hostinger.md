@@ -27,5 +27,8 @@ Before deployment:
     `notifications-api` (`kubectl -n platform wait --for=condition=complete --timeout=300s
     job/kafka-topology`). The Job is kept after completion for the application `initContainers`.
     If the Kafka volume is lost, delete the Job and reapply the overlay.
+11. The overlay runs Prometheus, Loki, Tempo and Grafana in the `observability` namespace.
+    Reach Grafana with `make observability` (admin password in
+    `observability-secrets/grafana-admin-password`).
 
 Terraform is disabled by default because applying an enabled Hostinger VPS resource can purchase a subscription, while destroying it can cancel that subscription. Review the provider behavior and plan output before changing `enable_vps_provisioning`.

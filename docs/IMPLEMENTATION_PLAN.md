@@ -22,7 +22,7 @@ Create six independently versioned application skeletons and one infrastructure 
 - Separate resources into `apps`, `platform` and `observability` namespaces.
 - Expose local applications through ingress hostnames and path-based API routing.
 - Use a complete local Grafana, Prometheus, Loki, Tempo and OpenTelemetry stack.
-- Keep only OpenTelemetry Collector in Hostinger and export telemetry to Grafana Cloud.
+- Run the complete LGTM stack in the Hostinger cluster as well.
 - Treat the Hostinger one-node topology as non-HA.
 
 ## Security And Versions

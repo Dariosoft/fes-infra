@@ -16,9 +16,9 @@ data:
           - {key: deployment.environment, value: hostinger, action: upsert}
           - {key: service.namespace, value: friendly-e-shop, action: upsert}
     exporters:
-      otlp_http/grafana:
-        endpoint: ${env:GRAFANA_CLOUD_OTLP_ENDPOINT}
-        headers: {Authorization: "${env:GRAFANA_CLOUD_AUTHORIZATION}"}
+      otlp_grpc/tempo: {endpoint: tempo.observability.svc.cluster.local:4317, tls: {insecure: true}}
+      otlp_http/loki: {endpoint: http://loki.observability.svc.cluster.local:3100/otlp}
+      prometheus: {endpoint: 0.0.0.0:8889, namespace: friendly_eshop}
     service:
       telemetry:
         metrics:
@@ -27,6 +27,6 @@ data:
                 exporter:
                   prometheus: {host: 0.0.0.0, port: 8888}
       pipelines:
-        traces: {receivers: [otlp], processors: [memory_limiter, resource, batch], exporters: [otlp_http/grafana]}
-        metrics: {receivers: [otlp], processors: [memory_limiter, resource, batch], exporters: [otlp_http/grafana]}
-        logs: {receivers: [otlp], processors: [memory_limiter, resource, batch], exporters: [otlp_http/grafana]}
+        traces: {receivers: [otlp], processors: [memory_limiter, resource, batch], exporters: [otlp_grpc/tempo]}
+        metrics: {receivers: [otlp], processors: [memory_limiter, resource, batch], exporters: [prometheus]}
+        logs: {receivers: [otlp], processors: [memory_limiter, resource, batch], exporters: [otlp_http/loki]}
