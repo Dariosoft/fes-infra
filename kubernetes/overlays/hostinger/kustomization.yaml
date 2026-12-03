@@ -6,7 +6,6 @@ kind: Kustomization
 # Google client secrets or the private age key; see docs/secrets.md.
 resources:
   - ../../base
-  - secrets.placeholder.yaml
   - ingress.yaml
   - grafana-ingress.yaml
   - network-policy.yaml
