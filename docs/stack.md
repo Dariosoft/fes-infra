@@ -49,7 +49,7 @@ Todo esto corre en Kubernetes (Minikube local / K3s en Hostinger). Kustomize eli
 | `panel-web` | Administración del vendedor |
 | `infra` | Kubernetes, Kustomize, Terraform, imágenes de plataforma y scripts operativos |
 
-Los recursos de Kubernetes se separan en los namespaces `apps`, `platform` y `observability`. Minikube y Hostinger corren el stack LGTM completo in-cluster; Grafana se accede por port-forward.
+Los recursos de Kubernetes se separan en los namespaces `apps`, `platform` y `observability`. Minikube y Hostinger corren el stack LGTM completo in-cluster; Grafana se accede por `grafana.friendly-e-shop.cloud` (TLS) o por port-forward.
 
 ---
 
@@ -218,7 +218,7 @@ entrega. `make deploy` espera Kafka y el `Job` `kafka-topology` antes de iniciar
 
 ## Observabilidad
 
-La conversación pidió instrumentar desde la primera funcionalidad con OpenTelemetry y el stack LGTM (Loki, Grafana, Tempo, Prometheus), en lugar de Elasticsearch solo para logs. Tanto Minikube como Hostinger corren el stack dentro del clúster; Hostinger exporta a Tempo/Loki/Prometheus internos y Grafana se accede por port-forward.
+La conversación pidió instrumentar desde la primera funcionalidad con OpenTelemetry y el stack LGTM (Loki, Grafana, Tempo, Prometheus), en lugar de Elasticsearch solo para logs. Tanto Minikube como Hostinger corren el stack dentro del clúster; Hostinger exporta a Tempo/Loki/Prometheus internos y Grafana se accede por `grafana.friendly-e-shop.cloud` (TLS) o por port-forward.
 
 | Tecnología | Versión | Función en este proyecto | Documentación |
 |---|---|---|---|
@@ -234,7 +234,7 @@ La conversación pidió instrumentar desde la primera funcionalidad con OpenTele
 | **Prometheus** | `prom/prometheus:v3.14.0` | Scrapea el Collector (`:8888`, `:8889`) y las APIs Java; retención 168 h (Minikube y Hostinger) | [Prometheus](https://prometheus.io/docs/prometheus/latest/) |
 | **Grafana Loki** | `grafana/loki:3.7.8` | Almacén de logs; ingest OTLP desde el Collector; schema TSDB v13; retención 24 h (Minikube y Hostinger) | [Loki](https://grafana.com/docs/loki/latest/) |
 | **Grafana Tempo** | `grafana/tempo:2.9.0` | Almacén de trazas; OTLP gRPC/HTTP; retención de bloques 24 h (Minikube y Hostinger) | [Tempo](https://grafana.com/docs/tempo/latest/) |
-| **Grafana** | `grafana/grafana:13.2.2` | UI in-cluster; datasources Prometheus/Loki/Tempo; dashboard *Friendly E-Shop Overview*; acceso por port-forward | [Grafana](https://grafana.com/docs/grafana/latest/) |
+| **Grafana** | `grafana/grafana:13.2.2` | UI in-cluster; datasources Prometheus/Loki/Tempo; dashboard *Friendly E-Shop Overview*; acceso por `grafana.friendly-e-shop.cloud` (TLS) o port-forward | [Grafana](https://grafana.com/docs/grafana/latest/) |
 | **Grafana provisioning** | datasources y dashboards en ConfigMaps | Carga automática de Prometheus, Loki, Tempo y el dashboard de overview | [Provisioning](https://grafana.com/docs/grafana/latest/administration/provisioning/) |
 | **Kubernetes Metrics Server** | addon de Minikube | Métricas de CPU/memoria de pods y nodos en el clúster local | [metrics-server](https://github.com/kubernetes-sigs/metrics-server) |
 
@@ -281,15 +281,15 @@ La conversación separó responsabilidades: **Kustomize configura lo que vive de
 
 | Tecnología | Versión / detalle | Función en este proyecto | Documentación |
 |---|---|---|---|
-| **Ingress** | hosts `shop`, `panel`, `api` (y `grafana` en Minikube); paths `/accounts`, `/catalog`, `/orders`, `/payments`, `/panel` | Enrutado HTTP público por host y path | [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) |
+| **Ingress** | hosts `shop`, `panel`, `api` y `grafana`; paths `/accounts`, `/catalog`, `/orders`, `/payments`, `/panel` | Enrutado HTTP público por host y path | [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) |
 | **Ingress NGINX** | addon `ingress` de Minikube (`ingressClassName: nginx`) | Controlador de ingreso local | [ingress-nginx](https://kubernetes.github.io/ingress-nginx/) |
 | **Traefik** | el que trae K3s (`ingressClassName: traefik`) | Controlador de ingreso en Hostinger | [Traefik Kubernetes Ingress](https://doc.traefik.io/traefik/providers/kubernetes-ingress/) |
 | **NetworkPolicy** | API `networking.k8s.io` | Restringe tráfico hacia plataforma, observabilidad y apps | [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) |
 | **cert-manager** | CRD `ClusterIssuer` `letsencrypt-prod` | Emite certificados TLS en Hostinger | [cert-manager](https://cert-manager.io/docs/) |
 | **Let’s Encrypt** | ACME `https://acme-v02.api.letsencrypt.org/directory` | CA pública de los certificados de producción | [Let’s Encrypt](https://letsencrypt.org/docs/) |
 | **ACME HTTP-01** | solver `ingressClassName: traefik` | Prueba de control del dominio para el certificado | [HTTP-01](https://letsencrypt.org/docs/challenge-types/#http-01-challenge) |
-| **TLS Secret** | `friendly-e-shop-tls` | Certificado servido por el Ingress de Hostinger | [Ingress TLS](https://kubernetes.io/docs/concepts/services-networking/ingress/#tls) |
-| **DNS** | registros A hacia el IPv4 del VPS (manual) | `shop`, `panel` y `api` del dominio real | ver [`hostinger.md`](hostinger.md) |
+| **TLS Secret** | `friendly-e-shop-tls` (apps) y `grafana-tls` (Grafana) | Certificados servidos por los Ingress de Hostinger | [Ingress TLS](https://kubernetes.io/docs/concepts/services-networking/ingress/#tls) |
+| **DNS** | registros A hacia el IPv4 del VPS (manual) | `shop`, `panel`, `api` y `grafana` del dominio real | ver [`hostinger.md`](hostinger.md) |
 | **kubectl port-forward** | CLI | Acceso temporal a Grafana, MinIO, RabbitMQ y al Ingress en smoke tests | [port-forward](https://kubernetes.io/docs/tasks/access-application-cluster/port-forward-access-application-cluster/) |
 | **curl `--resolve`** | `checks/smoke-test.sh` | Prueba Ingress sin depender de `/etc/hosts` | [curl](https://curl.se/docs/manpage.html) |
 

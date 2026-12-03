@@ -11,7 +11,7 @@ Before deployment:
 3. Publish multi-architecture application images to GHCR.
 4. Install K3s and cert-manager.
 5. Create encrypted SOPS secrets.
-6. Point DNS records at the VPS IPv4 address.
+6. Point DNS records (`market`, `panel`, `api`, `grafana`) at the VPS IPv4 address.
 7. Render and inspect `kustomize build kubernetes/overlays/hostinger`.
 8. Apply the overlay and verify every rollout. The `order-api` and `catalog-api` pods include
    `initContainers` that wait for `job/rabbitmq-topology` to exist and complete, so they do not
@@ -28,7 +28,8 @@ Before deployment:
     job/kafka-topology`). The Job is kept after completion for the application `initContainers`.
     If the Kafka volume is lost, delete the Job and reapply the overlay.
 11. The overlay runs Prometheus, Loki, Tempo and Grafana in the `observability` namespace.
-    Reach Grafana with `make observability` (admin password in
-    `observability-secrets/grafana-admin-password`).
+    Grafana is exposed at `https://grafana.friendly-e-shop.cloud` (TLS via cert-manager; add its
+    A record) and is also reachable with `make observability` (port-forward). Admin password in
+    `observability-secrets/grafana-admin-password`.
 
 Terraform is disabled by default because applying an enabled Hostinger VPS resource can purchase a subscription, while destroying it can cancel that subscription. Review the provider behavior and plan output before changing `enable_vps_provisioning`.

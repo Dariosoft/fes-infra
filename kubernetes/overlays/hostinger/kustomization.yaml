@@ -8,6 +8,7 @@ resources:
   - ../../base
   - secrets.placeholder.yaml
   - ingress.yaml
+  - grafana-ingress.yaml
   - network-policy.yaml
   - cert-manager.yaml
   - observability.yaml
