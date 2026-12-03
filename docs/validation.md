@@ -24,7 +24,7 @@ Re-validated on 2026-09-19 after standardizing all application names with the `{
 - Application pods are Ready as `account-api`, `catalog-api`, `order-api`, `payment-api`, `panel-api`, `client-web` and `panel-web`. Ingress smoke tests cover the storefront, seller panel and `/accounts`, `/catalog`, `/orders`, `/payments`, `/panel`.
 - Kubeconform accepts the Minikube and Hostinger overlays (one cert-manager CRD skipped). Terraform 1.16.3 validates with Hostinger provider 0.1.23.
 - Spring Boot unit tests passed under Java 25. Django system checks and its test passed. React and Angular production builds passed. `npm audit` could not be re-run because registry.npmjs.org returned HTTP 503 maintenance.
-- PostgreSQL backups for `accounts`, `catalog`, `orders`, `payments` and `panel` are written to MinIO; `catalog-20260919T172402Z.dump` restored successfully and `/catalog` stayed Ready.
+- PostgreSQL backups for `accounts`, `catalog`, `orders` and `payments` are written to MinIO; `catalog-20260919T172402Z.dump` restored successfully and `/catalog` stayed Ready.
 - OpenTelemetry Collector accepts spans and logs and exports them to Tempo and Loki using `account-api`, `catalog-api`, `order-api`, `payment-api` and `panel-api` as service names.
 - Prometheus, Loki and Tempo health endpoints returned Ready.
 

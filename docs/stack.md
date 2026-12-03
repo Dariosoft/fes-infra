@@ -24,7 +24,6 @@ flowchart TB
   panelWeb -.->|"el navegador pide datos de la tienda"| panelApi
 
   apisJava -->|"cada API usa su propia base"| postgres[("PostgreSQL<br/>persistencia compartida, datos separados")]
-  panelApi -->|"base panel, no tablas de las APIs Java"| postgres
   apisJava -->|"eventos asíncronos, no el request HTTP"| rabbit["RabbitMQ<br/>cola entre servicios"]
   postgres -.->|"backup pg_dump, no el flujo de compra"| minio["MinIO<br/>objetos S3 y dumps"]
 
@@ -46,7 +45,7 @@ Todo esto corre en Kubernetes (Minikube local / K3s en Hostinger). Kustomize eli
 | `catalog-api` | Productos, precios y stock inicial |
 | `order-api` | Pedidos y estado de compra acordado |
 | `payment-api` | Intentos de pago e idempotencia |
-| `panel-api` | Tiendas y API del panel; no escribe tablas de los otros servicios |
+| `panel-api` | Tiendas y API del panel; proxy stateless sin base de datos |
 | `client-web` | Storefront público |
 | `panel-web` | Administración del vendedor |
 | `infra` | Kubernetes, Kustomize, Terraform, imágenes de plataforma y scripts operativos |
@@ -66,7 +65,7 @@ Los recursos de Kubernetes se separan en los namespaces `apps`, `platform` y `ob
 | **Node.js** | `24.21.0-alpine3.24` | `npm ci` y builds de Vite / Angular | [Node.js 24](https://nodejs.org/docs/latest-v24.x/api/) |
 | **Go** | `1.24.8-bookworm` | Compila el binario de MinIO desde el tag fijado | [Go](https://go.dev/doc/) |
 | **Bash** | `/usr/bin/env bash` | Scripts de `infra/scripts` y el `Makefile` | [Bash](https://www.gnu.org/software/bash/manual/bash.html) |
-| **SQL** (dialecto PostgreSQL) | migraciones Flyway y Django | DDL de `products`, `orders`, `payment_attempts` y el modelo `Shop` | [SQL de PostgreSQL](https://www.postgresql.org/docs/18/sql.html) |
+| **SQL** (dialecto PostgreSQL) | migraciones Flyway | DDL de `products`, `orders` y `payment_attempts` | [SQL de PostgreSQL](https://www.postgresql.org/docs/18/sql.html) |
 
 ---
 
@@ -82,29 +81,27 @@ Los recursos de Kubernetes se separan en los namespaces `apps`, `platform` y `ob
 | **Hibernate ORM** | el que trae Spring Data JPA | ORM detrás de JPA | [Hibernate ORM](https://docs.jboss.org/hibernate/orm/current/userguide/html_single/Hibernate_User_Guide.html) |
 | **Spring AMQP** (`spring-boot-starter-amqp`) | via Boot `4.1.1` | Cliente RabbitMQ (host, vhost y credenciales) preparado para eventos asíncronos | [Spring AMQP](https://docs.spring.io/spring-amqp/reference/) |
 | **Spring Boot Actuator** | via Boot `4.1.1` | Probes `/actuator/health/*` y métricas `/actuator/prometheus` | [Actuator](https://docs.spring.io/spring-boot/reference/actuator/index.html) |
-| **Django** | `5.2.17` LTS | Settings, modelos, migraciones, health checks y WSGI de `panel-api` | [Django 5.2](https://docs.djangoproject.com/en/5.2/) |
+| **Django** | `5.2.17` LTS | Settings, health checks y WSGI de `panel-api` | [Django 5.2](https://docs.djangoproject.com/en/5.2/) |
 | **Django REST Framework** | `3.18.1` | API REST del panel; renderer JSON por defecto | [Django REST Framework](https://www.django-rest-framework.org/) |
 | **Django WSGI** | `config.wsgi:application` | Punto de entrada que consume Gunicorn | [Cómo desplegar Django](https://docs.djangoproject.com/en/5.2/howto/deployment/wsgi/) |
 | **React** | `19.3.0` (+ `react-dom` `19.3.0`) | UI del storefront público | [React](https://react.dev/) |
 | **Angular** | paquetes `21.2.23`; CLI / builder `21.2.24` | UI standalone del panel de vendedor | [Angular](https://angular.dev/) |
 | **RxJS** | `7.8.2` | Dependencia de Angular para programación reactiva | [RxJS](https://rxjs.dev/) |
 
-`django.contrib.auth` y `django.contrib.contenttypes` están instalados para el modelo de membresías de tienda. `SecurityMiddleware` y `CommonMiddleware` cubren cabeceras de seguridad y normalización HTTP. `SECURE_PROXY_SSL_HEADER` hace que Django confíe en `X-Forwarded-Proto` detrás del Ingress con TLS.
+`SecurityMiddleware` y `CommonMiddleware` cubren cabeceras de seguridad y normalización HTTP. `SECURE_PROXY_SSL_HEADER` hace que Django confíe en `X-Forwarded-Proto` detrás del Ingress con TLS.
 
 ---
 
 ## Persistencia
 
-La conversación de diseño pidió **una instancia PostgreSQL con bases y usuarios separados por servicio**, para no compartir tablas entre bounded contexts. MinIO cubre almacenamiento de objetos compatible con S3 (hoy, backups; más adelante, imágenes de producto).
+La conversación de diseño pidió **una instancia PostgreSQL con bases y usuarios separados por servicio Java**, para no compartir tablas entre bounded contexts. MinIO cubre almacenamiento de objetos compatible con S3 (hoy, backups; más adelante, imágenes de producto).
 
 | Tecnología | Versión | Función en este proyecto | Documentación |
 |---|---|---|---|
-| **PostgreSQL** | `postgres:18.4-alpine3.24` | Única instancia; bases `accounts`, `catalog`, `orders`, `payments` y `panel` con usuarios propios | [PostgreSQL 18](https://www.postgresql.org/docs/18/) |
+| **PostgreSQL** | `postgres:18.4-alpine3.24` | Única instancia; bases `accounts`, `catalog`, `orders` y `payments` con usuarios propios | [PostgreSQL 18](https://www.postgresql.org/docs/18/) |
 | **PostgreSQL JDBC** | driver `org.postgresql:postgresql` (BOM de Spring) | Conexión `jdbc:postgresql://...` desde las APIs Java | [PostgreSQL JDBC](https://jdbc.postgresql.org/documentation/) |
 | **JDBC** | API de Java SE | Contrato de acceso SQL usado por Spring / Hibernate | [JDBC](https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/package-summary.html) |
-| **psycopg** (binario) | `3.3.6` (`psycopg[binary]`) | Driver PostgreSQL de Django | [psycopg 3](https://www.psycopg.org/psycopg3/docs/) |
 | **Flyway** | `flyway-core` + `flyway-database-postgresql` (BOM de Spring) | Migraciones SQL al arrancar las APIs Java (`V1__*.sql`) | [Flyway](https://documentation.red-gate.com/flyway) |
-| **Migraciones de Django** | `0001_initial` | Tabla del modelo `Shop`; se aplican en un initContainer `manage.py migrate` | [Migraciones de Django](https://docs.djangoproject.com/en/5.2/topics/migrations/) |
 | **MinIO** | `RELEASE.2025-10-15T17-29-55Z` (imagen compilada en `infra/images/minio`) | Object storage S3-compatible; bucket `backups`; consola en `:9001` | [MinIO](https://min.io/docs/minio/linux/index.html) |
 | **API S3** | protocolo de MinIO | Interfaz portable de objetos (la conversación la eligió para no acoplarse a un cloud) | [API S3](https://docs.aws.amazon.com/AmazonS3/latest/API/Welcome.html) |
 | **`pg_dump` / `pg_restore`** | herramientas de la imagen PostgreSQL; formato custom `-Fc` | Backup y restore por base hacia/desde MinIO | [pg_dump](https://www.postgresql.org/docs/18/app-pgdump.html) · [pg_restore](https://www.postgresql.org/docs/18/app-pgrestore.html) |
@@ -233,7 +230,6 @@ La conversación pidió instrumentar desde la primera funcionalidad con OpenTele
 | **OTLP Exporter (Python)** | `1.44.0` | Exporta traces y logs al Collector | [OTLP Exporter Python](https://opentelemetry-python.readthedocs.io/en/latest/exporter/otlp/otlp.html) |
 | **OTEL instrumentation Django** | `0.65b0` | Spans de requests Django | [opentelemetry-instrumentation-django](https://opentelemetry-python-contrib.readthedocs.io/en/latest/instrumentation/django/django.html) |
 | **OTEL instrumentation logging** | `0.65b0` | Correlación de logs (`OTEL_LOGS_EXPORTER=otlp`) | [opentelemetry-instrumentation-logging](https://opentelemetry-python-contrib.readthedocs.io/en/latest/instrumentation/logging/logging.html) |
-| **OTEL instrumentation psycopg** | `0.65b0` | Spans de consultas SQL de Django | [opentelemetry-instrumentation-psycopg](https://opentelemetry-python-contrib.readthedocs.io/en/latest/instrumentation/psycopg/psycopg.html) |
 | **OpenTelemetry Collector Contrib** | `otel/opentelemetry-collector-contrib:0.161.0` | Recibe OTLP, aplica `memory_limiter`, `resource` y `batch`, y exporta según el overlay | [Collector](https://opentelemetry.io/docs/collector/) |
 | **Micrometer** | `micrometer-registry-prometheus` (BOM de Spring) | Expone métricas JVM/HTTP en `/actuator/prometheus` | [Micrometer Prometheus](https://docs.micrometer.io/micrometer/reference/implementations/prometheus.html) |
 | **Prometheus** | `prom/prometheus:v3.14.0` | Scrapea el Collector (`:8888`, `:8889`) y las APIs Java; retención 24 h (solo Minikube) | [Prometheus](https://prometheus.io/docs/prometheus/latest/) |
@@ -275,7 +271,6 @@ La conversación separó responsabilidades: **Kustomize configura lo que vive de
 | **Deployment** | `apps/v1` | Workloads stateless de las siete apps y del stack de observabilidad | [Deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) |
 | **StatefulSet** | PostgreSQL, RabbitMQ, MinIO | Identidad estable y PVC para datos | [StatefulSet](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/) |
 | **Service** | ClusterIP / headless | DNS interno (`*.svc.cluster.local`) | [Service](https://kubernetes.io/docs/concepts/services-networking/service/) |
-| **initContainer** | `migrate` en `panel-api` | Aplica migraciones Django antes de levantar Gunicorn | [Init Containers](https://kubernetes.io/docs/concepts/workloads/pods/init-containers/) |
 | **Probes** | startup / readiness / liveness | Health de apps, PostgreSQL, RabbitMQ y Collector | [Probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/) |
 | **Resource requests/limits** | CPU/RAM por contenedor | Evita que un servicio ahogue al nodo único | [Resource management](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/) |
 | **GHCR** | tags `0.1.0` (owner placeholder) | Registry de imágenes para Hostinger, elegido por ser cloud-agnostic | [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry) |
