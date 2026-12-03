@@ -8,11 +8,12 @@ resources:
   - ../../base
   - secrets.placeholder.yaml
   - ingress.yaml
+  - grafana-ingress.yaml
   - network-policy.yaml
   - cert-manager.yaml
+  - observability.yaml
 patches:
   - path: otel-config-patch.yaml
-  - path: otel-deployment-patch.yaml
   - path: account-api-env-patch.yaml
   - path: catalog-api-env-patch.yaml
   - path: panel-api-env-patch.yaml

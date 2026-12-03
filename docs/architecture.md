@@ -14,6 +14,6 @@ Friendly E-Shop uses seven independently deployable applications and one infrast
 
 PostgreSQL is physically shared but each backend receives a separate database and credential. Services never write another service's tables. RabbitMQ provides asynchronous delivery and MinIO provides S3-compatible object storage.
 
-Kubernetes resources are split into `apps`, `platform` and `observability` namespaces. Minikube runs the complete LGTM stack. Hostinger keeps only the OpenTelemetry Collector and forwards telemetry to Grafana Cloud.
+Kubernetes resources are split into `apps`, `platform` and `observability` namespaces. Minikube and Hostinger both run the complete LGTM stack; Grafana is reached through a port-forward or the `grafana` subdomain.
 
 The Hostinger topology is a single K3s node. It is appropriate for a learning environment and MVP, but it is not highly available.

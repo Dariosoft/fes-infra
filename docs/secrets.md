@@ -13,4 +13,4 @@ Hostinger uses `secrets.placeholder.yaml` only so the template can be rendered a
 5. Replace `secrets.placeholder.yaml` with `secrets.enc.yaml` in the Hostinger kustomization for the real deploy.
 6. Render secrets at deployment time with `sops --decrypt`; never commit plaintext or the private age key.
 
-Grafana Cloud's `authorization` value must contain `Basic <base64(instance-id:api-key)>`.
+Grafana's admin password is `grafana-admin-password` in `observability-secrets`.
