@@ -102,11 +102,23 @@ Repeating it never duplicates the bucket and never fails when the bucket, policy
 exist. It reads the root credentials from `platform-secrets` (administration only) and the
 dedicated credentials from `app-secrets`.
 
-### Hostinger: manual procedure
+### Hostinger: portable script (preferred)
 
-There is no automatic script for Hostinger. Run the equivalent `mc` commands with the MinIO admin
-alias (replace `<admin-user>` / `<admin-password>` with the root credentials from the rendered
-secret):
+`scripts/storage/ensure-bucket.sh` works against any cluster because it uses `kubectl
+port-forward` and `mc`. After the platform is deployed and the secrets are applied, point
+`KUBECONFIG` at the production cluster and run it:
+
+```bash
+KUBECONFIG=~/.kube/friendly-e-shop.yaml ./scripts/storage/ensure-bucket.sh
+```
+
+It reads the root credentials from `platform-secrets` for administration and the dedicated
+credentials from `app-secrets`, creates the bucket, policy and user, and is safe to run again.
+
+### Hostinger: manual `mc` alternative
+
+If you prefer to reach MinIO outside the cluster, use the MinIO admin alias (replace
+`<admin-user>` / `<admin-password>` with the root credentials from the rendered secret):
 
 ```bash
 mc alias set minio https://minio.<base-domain> <admin-user> <admin-password>
