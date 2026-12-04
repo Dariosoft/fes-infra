@@ -1,0 +1,76 @@
+# Reusable workflow called by every application publish-image workflow after it
+# pushes an immutable sha-<commit> tag. It opens (or updates) a pull request in
+# fes-infra that pins that image tag. Merging the pull request to main is what
+# triggers the Hostinger deploy, so production changes always pass through the
+# fes-infra branch and its CI.
+#
+# The caller needs an IMAGE_PIN_TOKEN secret: a fine-grained token with
+# Contents (read and write) and Pull requests (read and write) on
+# Dariosoft/fes-infra. GITHUB_TOKEN from the application repository cannot write
+# to fes-infra.
+name: Update production image pin
+
+on:
+  workflow_call:
+    inputs:
+      service:
+        description: Service name, for example catalog-api
+        required: true
+        type: string
+      tag:
+        description: Immutable image tag, sha-<full commit>
+        required: true
+        type: string
+      source_repository:
+        description: Repository that published the image
+        required: true
+        type: string
+      source_sha:
+        description: Commit that produced the image
+        required: true
+        type: string
+    secrets:
+      IMAGE_PIN_TOKEN:
+        description: Token with contents and pull requests write on fes-infra
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  pin:
+    name: Propose pin for ${{ inputs.service }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out fes-infra
+        uses: actions/checkout@v7
+        with:
+          repository: Dariosoft/fes-infra
+          ref: main
+          token: ${{ secrets.IMAGE_PIN_TOKEN }}
+
+      - name: Pin the immutable image
+        run: ./scripts/deploy/pin-image.sh "${{ inputs.service }}" "${{ inputs.tag }}"
+
+      - name: Open or update the pull request
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.IMAGE_PIN_TOKEN }}
+          base: main
+          branch: pin/${{ inputs.service }}
+          delete-branch: true
+          title: "chore(deploy): pin ${{ inputs.service }} to ${{ inputs.tag }}"
+          commit-message: |
+            chore(deploy): pin ${{ inputs.service }} to ${{ inputs.tag }}
+
+            Published by ${{ inputs.source_repository }} at ${{ inputs.source_sha }}.
+          body: |
+            Automatic production image pin.
+
+            - Service: `${{ inputs.service }}`
+            - Tag: `${{ inputs.tag }}`
+            - Source: `${{ inputs.source_repository }}@${{ inputs.source_sha }}`
+
+            Merging this pull request to `main` deploys the image through the
+            Hostinger sequential deploy workflow.
+          add-paths: kubernetes/overlays/hostinger/kustomization.yaml

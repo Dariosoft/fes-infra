@@ -1,6 +1,6 @@
 SHELL := /usr/bin/env bash
 
-.PHONY: bootstrap doctor minikube-create start stop remount images-build deploy status smoke-test tunnel observability seed-products backup restore backup-images restore-images validate lint policy consistency verify destroy
+.PHONY: bootstrap doctor minikube-create start stop remount images-build deploy status smoke-test tunnel observability seed-products backup restore backup-images restore-images validate lint policy consistency verify destroy deploy-hostinger pin-image
 
 # Installs the required local CLI tools with Homebrew.
 bootstrap:
@@ -38,6 +38,16 @@ deploy:
 # Forces a redeploy of the LOCAL applications, even if the manifests have not changed.
 force-deploy:
 	FORCE_LIVE_BUILD=1 ./scripts/deploy/deploy.sh
+
+# Deploys the Hostinger overlay sequentially. Use KUBECONFIG for a local
+# kubeconfig or DEPLOY_SSH_HOST/DEPLOY_SSH_USER to run kubectl over SSH.
+deploy-hostinger:
+	./scripts/deploy/hostinger-deploy.sh
+
+# Pins one Hostinger application image to an immutable commit tag.
+pin-image:
+	@test -n "$(SERVICE)" -a -n "$(TAG)" || (echo "Use SERVICE=name TAG=sha-<commit> make pin-image"; exit 1)
+	./scripts/deploy/pin-image.sh "$(SERVICE)" "$(TAG)"
 
 # Shows the current state of pods, ingress routes, and storage.
 status:

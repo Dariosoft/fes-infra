@@ -33,6 +33,8 @@ Automatización de `fes-infra`, agrupada por responsabilidad. Cada script es inv
 | `cluster/tls.sh` | Genera e instala el certificado TLS local. |
 | `build/images.sh` | Construye las siete apps y MinIO dentro de Minikube. |
 | `deploy/deploy.sh` | Monta, aplica el overlay de Minikube y espera los rollouts. |
+| `deploy/hostinger-deploy.sh` | Aplica el overlay de Hostinger con las apps pausadas y las reanuda por lotes, sin bajar el servicio. |
+| `deploy/pin-image.sh` | Fija una imagen de Hostinger a un tag inmutable `sha-<commit>`. |
 | `runtime/java-dev-reload.sh` | Recarga Java dentro del contenedor (script montado, `#!/bin/sh`). |
 | `storage/ensure-bucket.sh` | Crea el bucket, la política y el usuario de product-images. |
 | `storage/backup-images.sh` | Espeja product-images de MinIO a la carpeta local. |

@@ -9,3 +9,6 @@ crash.log
 *.decrypted.yaml
 *.agekey
 .DS_Store
+
+# Temporary overlay used by the Hostinger sequential deploy.
+kubernetes/overlays/.hostinger-deploy-*/
