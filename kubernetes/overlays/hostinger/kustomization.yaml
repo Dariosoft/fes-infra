@@ -19,6 +19,8 @@ patches:
   - path: postgresql-startup-patch.yaml
   - target: {kind: Deployment, namespace: apps}
     path: image-pull-secrets-patch.yaml
+  - target: {kind: Deployment, namespace: apps}
+    path: rollout-strategy-patch.yaml
   - target: {kind: StatefulSet, name: minio, namespace: platform}
     path: image-pull-secrets-patch.yaml
 images:
