@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: postgresql, namespace: platform}
+spec:
+  template:
+    spec:
+      containers:
+        - name: postgresql
+          image: postgres:18.4
+          args: ["postgres", "-c", "io_method=sync"]
+          startupProbe:
+            exec: {command: [pg_isready, -h, 127.0.0.1, -p, "5432", -U, postgres]}
+            failureThreshold: 120
+            periodSeconds: 5
+            timeoutSeconds: 5
+          readinessProbe:
+            exec: {command: [pg_isready, -h, 127.0.0.1, -p, "5432", -U, postgres]}
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            exec: {command: [pg_isready, -h, 127.0.0.1, -p, "5432", -U, postgres]}
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6

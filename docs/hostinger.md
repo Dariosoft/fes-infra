@@ -38,4 +38,9 @@ Before deployment:
     A record) and is also reachable with `make observability` (port-forward). Admin password in
     `observability-secrets/grafana-admin-password`.
 
+PostgreSQL on Hostinger uses the Debian image (`postgres:18.4`) with `io_method=sync` and
+TCP probes (`postgresql-startup-patch.yaml`). The Alpine variant's `postgres` UID (70) conflicts
+with the manifest's `runAsUser: 999`, and its async I/O can hang the init. Keep this patch when the
+base image changes.
+
 Terraform is disabled by default because applying an enabled Hostinger VPS resource can purchase a subscription, while destroying it can cancel that subscription. Review the provider behavior and plan output before changing `enable_vps_provisioning`.

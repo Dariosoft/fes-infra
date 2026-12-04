@@ -16,6 +16,7 @@ patches:
   - path: account-api-env-patch.yaml
   - path: catalog-api-env-patch.yaml
   - path: panel-api-env-patch.yaml
+  - path: postgresql-startup-patch.yaml
   - target: {kind: Deployment, namespace: apps}
     path: image-pull-secrets-patch.yaml
   - target: {kind: StatefulSet, name: minio, namespace: platform}
