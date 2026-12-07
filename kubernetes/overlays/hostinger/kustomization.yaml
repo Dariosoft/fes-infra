@@ -32,5 +32,5 @@ images:
   - {name: friendly-e-shop/notifications-api, newName: ghcr.io/dariosoft/notifications-api, newTag: 0.1.0}
   - {name: friendly-e-shop/client-web, newName: ghcr.io/dariosoft/client-web, newTag: sha-b013e70f15ffccd19eba633a24edf2672617ca08}
   - {name: friendly-e-shop/panel-api, newName: ghcr.io/dariosoft/panel-api, newTag: 0.1.0}
-  - {name: friendly-e-shop/panel-web, newName: ghcr.io/dariosoft/panel-web, newTag: 0.1.0}
+  - {name: friendly-e-shop/panel-web, newName: ghcr.io/dariosoft/panel-web, newTag: sha-86b407ce443a998b0036329284bb9e5bdf961ee9}
   - {name: friendly-e-shop/minio, newName: ghcr.io/dariosoft/minio, newTag: RELEASE.2025-10-15T17-29-55Z}
