@@ -161,6 +161,10 @@ on_exit() {
 }
 trap on_exit EXIT
 
+# Create the temporary directory before any redirection uses it. The script
+# writes the before/after pod templates and the rendered manifest there.
+mkdir -p "$TMP_OVERLAY"
+
 smoke_test() {
   if [[ "$SMOKE_TEST" != 1 ]]; then
     return 0
