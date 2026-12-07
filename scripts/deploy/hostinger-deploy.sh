@@ -196,7 +196,9 @@ if [[ -n "$MODE" ]]; then
 fi
 
 log_info "Applying namespaces"
-_kubectl apply -f "$INFRA_ROOT/kubernetes/base/namespaces.yaml"
+# Pipe the local file: when kubectl runs on the node over SSH, a local path on
+# the runner does not exist there.
+_kubectl apply -f - < "$INFRA_ROOT/kubernetes/base/namespaces.yaml"
 
 if [[ -n "$SECRETS_FILE" ]]; then
   require_cmd sops
