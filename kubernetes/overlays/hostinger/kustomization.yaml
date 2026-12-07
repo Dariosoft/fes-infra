@@ -26,7 +26,7 @@ patches:
 images:
   - {name: friendly-e-shop/account-api, newName: ghcr.io/dariosoft/account-api, newTag: 0.1.0}
   - {name: friendly-e-shop/catalog-api, newName: ghcr.io/dariosoft/catalog-api, newTag: 0.1.0}
-  - {name: friendly-e-shop/order-api, newName: ghcr.io/dariosoft/order-api, newTag: 0.1.0}
+  - {name: friendly-e-shop/order-api, newName: ghcr.io/dariosoft/order-api, newTag: sha-c8a7e5dffb22d84c7f766afd3567bca864fc946e}
   - {name: friendly-e-shop/payment-api, newName: ghcr.io/dariosoft/payment-api, newTag: sha-18cea7ef451535310bf53f5907724cb5f2f37aba}
   - {name: friendly-e-shop/analytics-api, newName: ghcr.io/dariosoft/analytics-api, newTag: 0.1.0}
   - {name: friendly-e-shop/notifications-api, newName: ghcr.io/dariosoft/notifications-api, newTag: 0.1.0}
