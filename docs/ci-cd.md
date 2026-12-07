@@ -63,9 +63,19 @@ flowchart LR
 
 ## One-time setup
 
-### 1. SSH deploy user on the node
+Three places are involved:
 
-Run on the VPS as root:
+| Place | What you do there |
+|---|---|
+| Your Mac | Generate the key pair, keep the private key and run the final SSH test. |
+| The VPS, as root | Create the `deploy` user, copy its kubeconfig and store the public key. |
+| GitHub | Store the secrets that the workflows read. |
+
+Do the steps in this order. Do not run the `ssh deploy@...` test inside the VPS.
+
+### 1. Create the deploy user and its kubeconfig (VPS, as root)
+
+Connect to the VPS as root and run:
 
 ```bash
 adduser --disabled-password --gecos "" deploy
@@ -74,59 +84,91 @@ install -d -m 700 -o deploy -g deploy /home/deploy/.kube
 install -m 600 -o deploy -g deploy /etc/rancher/k3s/k3s.yaml /home/deploy/.kube/config
 ```
 
-The K3s kubeconfig already points at `https://127.0.0.1:6443`, which is valid
-from the node itself. The K3s `kubectl` symlink defaults to
-`/etc/rancher/k3s/k3s.yaml`, which only root can read, so the deploy user must
-point `KUBECONFIG` at its own copy:
+The `deploy` user has no password on purpose: it authenticates only with the
+SSH key. The K3s kubeconfig already points at `https://127.0.0.1:6443`, which is
+valid from the node itself.
+
+### 2. Generate the SSH key pair (your Mac)
+
+Run this on your Mac, not on the VPS:
+
+```bash
+ssh-keygen -t ed25519 -C "github-actions-hostinger-deploy" -f ~/.ssh/hostinger_deploy -N ""
+cat ~/.ssh/hostinger_deploy.pub
+ssh-keyscan <vps-ip>
+```
+
+- `~/.ssh/hostinger_deploy` is the **private** key: it goes to the GitHub secret
+  `HOSTINGER_SSH_KEY`.
+- The output of `cat` is the **public** key: it goes to the VPS in the next step.
+- The output of `ssh-keyscan` goes to the GitHub secret
+  `HOSTINGER_SSH_KNOWN_HOSTS`.
+
+Do not use `ssh-copy-id`. `deploy` has no password, so `ssh-copy-id` has nothing
+to authenticate with and fails.
+
+### 3. Authorize the public key (VPS, as root)
+
+Still on the VPS as root, edit the file and paste the public key from step 2:
+
+```bash
+nano /home/deploy/.ssh/authorized_keys
+chown deploy:deploy /home/deploy/.ssh/authorized_keys
+chmod 600 /home/deploy/.ssh/authorized_keys
+```
+
+The file must contain a real line such as
+`ssh-ed25519 AAAAC3Nza... github-actions-hostinger-deploy`. If you previously
+ran an example with `AAAA...`, delete that line.
+
+### 4. Test the deploy user without SSH (VPS, as root)
 
 ```bash
 sudo -u deploy env HOME=/home/deploy KUBECONFIG=/home/deploy/.kube/config kubectl get nodes
 ```
 
-Generate the key pair on the machine that runs the release (your laptop) and
-paste the public key into the deploy user's `authorized_keys` as root. Do not
-use `ssh-copy-id`: `deploy` has no password, so there is nothing to
-authenticate with.
+The explicit `KUBECONFIG` is required. The K3s `kubectl` symlink defaults to
+`/etc/rancher/k3s/k3s.yaml`, which only root can read; it does not pick up
+`~/.kube/config` on its own. If you omit `KUBECONFIG`, you get
+`permission denied` reading `/etc/rancher/k3s/k3s.yaml`.
 
-On your laptop:
+### 5. Test SSH from your Mac
 
-```bash
-ssh-keygen -t ed25519 -C "github-actions-hostinger-deploy" -f ~/.ssh/hostinger_deploy -N ""
-cat ~/.ssh/hostinger_deploy.pub   # copy this line
-ssh-keyscan <vps-ip>              # store this output as HOSTINGER_SSH_KNOWN_HOSTS
-```
-
-On the VPS as root:
+Run this on your Mac:
 
 ```bash
-nano /home/deploy/.ssh/authorized_keys   # paste the public key; no AAAA placeholders
-chown deploy:deploy /home/deploy/.ssh/authorized_keys
-chmod 600 /home/deploy/.ssh/authorized_keys
+ssh -i ~/.ssh/hostinger_deploy deploy@<vps-ip> \
+  'KUBECONFIG=/home/deploy/.kube/config kubectl get nodes'
 ```
 
-From your laptop:
+It must print the node in `Ready`. The deploy script uses the same `KUBECONFIG`
+over SSH, so this step proves the pipeline can reach the cluster. This user has
+the same cluster permissions as the K3s admin kubeconfig because it deploys
+every namespace and applies Secrets; restrict the key to the CI only.
 
-```bash
-ssh -i ~/.ssh/hostinger_deploy deploy@<vps-ip> 'KUBECONFIG=/home/deploy/.kube/config kubectl get nodes'
-```
+### 6. GitHub secrets for the deploy (GitHub, in `fes-infra`)
 
-This user has the same cluster permissions as the K3s admin kubeconfig because
-it deploys every namespace and applies Secrets. Restrict the key to the CI
-only.
-
-### 2. GitHub secrets
-
-In `Dariosoft/fes-infra` (repository secrets, or organization secrets shared
-with it):
+Get these values on your Mac and store them in `Dariosoft/fes-infra`
+(repository secrets, or organization secrets shared with it):
 
 | Secret | Value |
 |---|---|
-| `HOSTINGER_SSH_HOST` | VPS IPv4 or hostname |
+| `HOSTINGER_SSH_HOST` | the VPS IPv4 or hostname (`<vps-ip>`) |
 | `HOSTINGER_SSH_USER` | `deploy` |
-| `HOSTINGER_SSH_KEY` | private key of the CI key pair |
-| `HOSTINGER_SSH_PORT` | SSH port; empty uses 22 |
-| `HOSTINGER_SSH_KNOWN_HOSTS` | output of `ssh-keyscan <vps-ip>` |
-| `SOPS_AGE_KEY` | content of the private age key (`prod/sops/keys.txt`) |
+| `HOSTINGER_SSH_KEY` | full content of `~/.ssh/hostinger_deploy` (the private key, including the BEGIN/END lines) |
+| `HOSTINGER_SSH_PORT` | `22`, or the custom SSH port |
+| `HOSTINGER_SSH_KNOWN_HOSTS` | output of `ssh-keyscan <vps-ip>` from your Mac |
+| `SOPS_AGE_KEY` | full content of the age private key (`prod/sops/keys.txt` in this workspace) |
+
+To copy the two key values without mixing them up:
+
+```bash
+# On your Mac. This is the private SSH key: never commit it.
+cat ~/.ssh/hostinger_deploy
+
+# On your Mac, from the workspace root. This is the age private key.
+cat prod/sops/keys.txt
+```
 
 `SOPS_AGE_KEY` must decrypt
 `kubernetes/overlays/hostinger/secrets.enc.yaml`. The runner writes it to a
@@ -137,7 +179,7 @@ The `production` environment can require reviewers under
 **Settings -> Environments -> production**. Without reviewers, every push to
 `main` deploys immediately.
 
-### 3. Image pin token
+### 7. Image pin token (GitHub)
 
 Create a fine-grained personal access token with access to
 `Dariosoft/fes-infra` only:
