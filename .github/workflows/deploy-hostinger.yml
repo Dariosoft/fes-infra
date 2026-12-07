@@ -1,0 +1,118 @@
+# Continuous deployment from fes-infra main to the Hostinger single-node K3s
+# cluster.
+#
+# Only a merge or push to fes-infra main deploys. Application repositories do
+# not deploy directly: their publish-image workflow pins an immutable tag in a
+# pull request against this repository, and merging that pull request is the
+# release.
+#
+# The job talks to the node over SSH with a dedicated key. The kubeconfig stays
+# on the node; the runner never stores it. Secrets are decrypted in the runner
+# with SOPS and streamed to kubectl over SSH, so no plaintext file touches the
+# disk of either machine.
+#
+# Required secrets:
+#   HOSTINGER_SSH_HOST         node address
+#   HOSTINGER_SSH_USER         dedicated deploy user
+#   HOSTINGER_SSH_KEY          private key of that user
+#   HOSTINGER_SSH_PORT         SSH port (optional, defaults to 22)
+#   HOSTINGER_SSH_KNOWN_HOSTS  pinned host key (recommended)
+#   SOPS_AGE_KEY               age private key that decrypts secrets.enc.yaml
+#
+# The production environment can enforce required reviewers in
+# Settings -> Environments. Without them, every push to main deploys.
+name: Deploy to Hostinger
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - kubernetes/**
+      - scripts/**
+      - policy/**
+      - Makefile
+      - .github/workflows/deploy-hostinger.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-hostinger-production
+  cancel-in-progress: false
+
+env:
+  KUSTOMIZE_VERSION: 5.8.1
+  KUBECTL_VERSION: v1.37.1
+  SOPS_VERSION: 3.13.3
+  CONFTEST_VERSION: 0.71.1
+
+jobs:
+  deploy:
+    name: Deploy production
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://market.friendly-e-shop.cloud
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Install deploy tools
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv${KUSTOMIZE_VERSION}/kustomize_v${KUSTOMIZE_VERSION}_linux_amd64.tar.gz" \
+            | sudo tar -xz -C /usr/local/bin kustomize
+          curl -fsSL "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl" -o /tmp/kubectl
+          sudo install -m 0755 /tmp/kubectl /usr/local/bin/kubectl
+          curl -fsSL "https://github.com/getsops/sops/releases/download/v${SOPS_VERSION}/sops-v${SOPS_VERSION}.linux.amd64" -o /tmp/sops
+          sudo install -m 0755 /tmp/sops /usr/local/bin/sops
+          curl -fsSL "https://github.com/open-policy-agent/conftest/releases/download/v${CONFTEST_VERSION}/conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz" \
+            | tar -xz -C /tmp conftest
+          sudo install -m 0755 /tmp/conftest /usr/local/bin/conftest
+          pip install --quiet pyyaml
+
+      - name: Preflight policies and cross-references
+        run: |
+          make policy
+          make consistency
+          ./scripts/deploy/hostinger-deploy.sh --validate-only
+
+      - name: Configure SSH
+        env:
+          HOSTINGER_SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          HOSTINGER_SSH_KNOWN_HOSTS: ${{ secrets.HOSTINGER_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$HOSTINGER_SSH_KEY" > "$HOME/.ssh/hostinger_deploy"
+          chmod 600 "$HOME/.ssh/hostinger_deploy"
+          if [ -n "${HOSTINGER_SSH_KNOWN_HOSTS:-}" ]; then
+            printf '%s\n' "$HOSTINGER_SSH_KNOWN_HOSTS" >> "$HOME/.ssh/known_hosts"
+            chmod 600 "$HOME/.ssh/known_hosts"
+          fi
+
+      - name: Write the SOPS age key
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$SOPS_AGE_KEY" > "$RUNNER_TEMP/sops-age.txt"
+          chmod 600 "$RUNNER_TEMP/sops-age.txt"
+
+      - name: Deploy sequentially
+        env:
+          DEPLOY_SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          DEPLOY_SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          DEPLOY_SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          SOPS_AGE_KEY_FILE: ${{ runner.temp }}/sops-age.txt
+          SECRETS_FILE: ${{ github.workspace }}/kubernetes/overlays/hostinger/secrets.enc.yaml
+          SMOKE_TEST: '1'
+        run: |
+          set -euo pipefail
+          export DEPLOY_SSH_KEY="$HOME/.ssh/hostinger_deploy"
+          ./scripts/deploy/hostinger-deploy.sh
+
+      - name: Show the deployed image pins
+        if: always()
+        run: grep 'newTag' kubernetes/overlays/hostinger/kustomization.yaml

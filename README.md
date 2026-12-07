@@ -74,4 +74,14 @@ set a readable label with `SEED_RUN_ID=lanzamiento`, or `SEED_PREFIX=""` to omit
 
 ## Use production
 
-See `docs/architecture.md`, `docs/stack.md`, `docs/secrets.md`, `docs/backups.md`, `docs/hostinger.md`, `docs/validation.md` and `docs/IMPLEMENTATION_PLAN.md` before changing the production-oriented template.
+See `docs/architecture.md`, `docs/stack.md`, `docs/secrets.md`, `docs/backups.md`, `docs/hostinger.md`, `docs/validation.md`, `docs/ci-cd.md` and `docs/IMPLEMENTATION_PLAN.md` before changing the production-oriented template.
+
+## Continuous deployment
+
+Every push to `main` deploys to the Hostinger K3s node through
+`.github/workflows/deploy-hostinger.yml`. Application repositories publish an
+immutable `sha-<commit>` image and open a pull request that pins it in
+`kubernetes/overlays/hostinger/kustomization.yaml`; merging that pull request
+is the release. The deploy pauses the application Deployments, applies the
+overlay, and resumes them in batches without scaling to zero. See
+`docs/ci-cd.md` for the branch model, secrets and SSH setup.
