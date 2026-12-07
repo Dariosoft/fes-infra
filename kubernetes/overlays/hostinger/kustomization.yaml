@@ -24,7 +24,7 @@ patches:
   - target: {kind: StatefulSet, name: minio, namespace: platform}
     path: image-pull-secrets-patch.yaml
 images:
-  - {name: friendly-e-shop/account-api, newName: ghcr.io/dariosoft/account-api, newTag: 0.1.0}
+  - {name: friendly-e-shop/account-api, newName: ghcr.io/dariosoft/account-api, newTag: sha-5964c9d23767e61f97814743648e2d1c8e30e94a}
   - {name: friendly-e-shop/catalog-api, newName: ghcr.io/dariosoft/catalog-api, newTag: 0.1.0}
   - {name: friendly-e-shop/order-api, newName: ghcr.io/dariosoft/order-api, newTag: sha-c8a7e5dffb22d84c7f766afd3567bca864fc946e}
   - {name: friendly-e-shop/payment-api, newName: ghcr.io/dariosoft/payment-api, newTag: sha-18cea7ef451535310bf53f5907724cb5f2f37aba}
