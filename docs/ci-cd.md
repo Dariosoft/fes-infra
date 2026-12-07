@@ -75,24 +75,44 @@ install -m 600 -o deploy -g deploy /etc/rancher/k3s/k3s.yaml /home/deploy/.kube/
 ```
 
 The K3s kubeconfig already points at `https://127.0.0.1:6443`, which is valid
-from the node itself. Authorize the public key of the CI key:
+from the node itself. The K3s `kubectl` symlink defaults to
+`/etc/rancher/k3s/k3s.yaml`, which only root can read, so the deploy user must
+point `KUBECONFIG` at its own copy:
 
 ```bash
-echo 'ssh-ed25519 AAAA... github-actions-hostinger-deploy' >> /home/deploy/.ssh/authorized_keys
+sudo -u deploy env HOME=/home/deploy KUBECONFIG=/home/deploy/.kube/config kubectl get nodes
+```
+
+Generate the key pair on the machine that runs the release (your laptop) and
+paste the public key into the deploy user's `authorized_keys` as root. Do not
+use `ssh-copy-id`: `deploy` has no password, so there is nothing to
+authenticate with.
+
+On your laptop:
+
+```bash
+ssh-keygen -t ed25519 -C "github-actions-hostinger-deploy" -f ~/.ssh/hostinger_deploy -N ""
+cat ~/.ssh/hostinger_deploy.pub   # copy this line
+ssh-keyscan <vps-ip>              # store this output as HOSTINGER_SSH_KNOWN_HOSTS
+```
+
+On the VPS as root:
+
+```bash
+nano /home/deploy/.ssh/authorized_keys   # paste the public key; no AAAA placeholders
 chown deploy:deploy /home/deploy/.ssh/authorized_keys
 chmod 600 /home/deploy/.ssh/authorized_keys
-ssh deploy@<vps-ip> 'kubectl get nodes'
+```
+
+From your laptop:
+
+```bash
+ssh -i ~/.ssh/hostinger_deploy deploy@<vps-ip> 'KUBECONFIG=/home/deploy/.kube/config kubectl get nodes'
 ```
 
 This user has the same cluster permissions as the K3s admin kubeconfig because
 it deploys every namespace and applies Secrets. Restrict the key to the CI
-only. Generating the key pair locally:
-
-```bash
-ssh-keygen -t ed25519 -C "github-actions-hostinger-deploy" -f ~/.ssh/hostinger_deploy -N ""
-ssh-copy-id -i ~/.ssh/hostinger_deploy.pub deploy@<vps-ip>
-ssh-keyscan <vps-ip>
-```
+only.
 
 ### 2. GitHub secrets
 

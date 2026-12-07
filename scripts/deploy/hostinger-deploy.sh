@@ -20,6 +20,7 @@
 #   DEPLOY_SSH_PORT          SSH port (default 22).
 #   DEPLOY_SSH_KEY           private key used by ssh.
 #   DEPLOY_KUBECTL           kubectl binary on the node (default kubectl).
+#   DEPLOY_REMOTE_KUBECONFIG kubeconfig on the node (default /home/deploy/.kube/config).
 #   HOSTINGER_BATCHES_FILE   batch file (default scripts/deploy/hostinger-batches.conf).
 #   KUBE_CONTEXT             kubectl context for the local mode.
 #   SECRETS_FILE             SOPS-encrypted secrets to apply before the overlay.
@@ -39,6 +40,7 @@ DEPLOY_SSH_USER=${DEPLOY_SSH_USER:-}
 DEPLOY_SSH_PORT=${DEPLOY_SSH_PORT:-22}
 DEPLOY_SSH_KEY=${DEPLOY_SSH_KEY:-}
 DEPLOY_KUBECTL=${DEPLOY_KUBECTL:-kubectl}
+DEPLOY_REMOTE_KUBECONFIG=${DEPLOY_REMOTE_KUBECONFIG:-/home/deploy/.kube/config}
 KUBE_CONTEXT=${KUBE_CONTEXT:-}
 HOSTINGER_BATCHES_FILE=${HOSTINGER_BATCHES_FILE:-$INFRA_ROOT/scripts/deploy/hostinger-batches.conf}
 SECRETS_FILE=${SECRETS_FILE:-}
@@ -69,7 +71,9 @@ _kubectl() {
     if [[ -n "$DEPLOY_SSH_KEY" ]]; then
       ssh_args+=(-i "$DEPLOY_SSH_KEY")
     fi
-    ssh "${ssh_args[@]}" "$target" "$DEPLOY_KUBECTL" "$@"
+    # The K3s kubectl symlink defaults to /etc/rancher/k3s/k3s.yaml, which only
+    # root can read. Point it at the deploy user's own copy.
+    ssh "${ssh_args[@]}" "$target" env "KUBECONFIG=$DEPLOY_REMOTE_KUBECONFIG" "$DEPLOY_KUBECTL" "$@"
     return
   fi
 
