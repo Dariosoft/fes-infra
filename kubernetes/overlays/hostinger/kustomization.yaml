@@ -28,7 +28,7 @@ images:
   - {name: friendly-e-shop/catalog-api, newName: ghcr.io/dariosoft/catalog-api, newTag: 0.1.0}
   - {name: friendly-e-shop/order-api, newName: ghcr.io/dariosoft/order-api, newTag: 0.1.0}
   - {name: friendly-e-shop/payment-api, newName: ghcr.io/dariosoft/payment-api, newTag: sha-18cea7ef451535310bf53f5907724cb5f2f37aba}
-  - {name: friendly-e-shop/analytics-api, newName: ghcr.io/dariosoft/analytics-api, newTag: 0.1.0}
+  - {name: friendly-e-shop/analytics-api, newName: ghcr.io/dariosoft/analytics-api, newTag: sha-9031431939afda6eff01c24f99987fb980157cdb}
   - {name: friendly-e-shop/notifications-api, newName: ghcr.io/dariosoft/notifications-api, newTag: 0.1.0}
   - {name: friendly-e-shop/client-web, newName: ghcr.io/dariosoft/client-web, newTag: sha-b013e70f15ffccd19eba633a24edf2672617ca08}
   - {name: friendly-e-shop/panel-api, newName: ghcr.io/dariosoft/panel-api, newTag: 0.1.0}
