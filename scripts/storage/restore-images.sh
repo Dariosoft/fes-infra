@@ -2,24 +2,29 @@
 . "$(dirname "$0")/../lib/common.sh"
 . "$(dirname "$0")/../lib/minio.sh"
 
-SRC=${PRODUCT_IMAGES_DIR:-"$WORKSPACE/media/images"}
-
-if [ ! -d "$SRC" ]; then
-  log_error "Source directory $SRC does not exist"
-  exit 1
-fi
-
 mirror_flags=()
 if [ "${RESTORE_OVERWRITE:-1}" = "1" ]; then
   mirror_flags=(--overwrite)
 fi
 
 minio_forward
-mc mb --ignore-existing "friendly/$MINIO_BUCKET" >/dev/null
-if [ "${#mirror_flags[@]}" -gt 0 ]; then
-  mc mirror "${mirror_flags[@]}" "$SRC" "friendly/$MINIO_BUCKET" >/dev/null
-else
-  mc mirror "$SRC" "friendly/$MINIO_BUCKET" >/dev/null
-fi
 
-log_info "Product images restored to friendly/$MINIO_BUCKET"
+while IFS= read -r key; do
+  bucket=$(minio_bucket_for "$key")
+  src=$(minio_dir_for "$key")
+
+  if [ ! -d "$src" ]; then
+    log_warn "Skipping $bucket: source directory $src does not exist"
+    continue
+  fi
+
+  mc mb --ignore-existing "friendly/$bucket" >/dev/null
+  if [ "${#mirror_flags[@]}" -gt 0 ]; then
+    mc mirror "${mirror_flags[@]}" "$src" "friendly/$bucket" >/dev/null
+  else
+    mc mirror "$src" "friendly/$bucket" >/dev/null
+  fi
+  log_info "$bucket restored from $src"
+done <<EOF
+$(minio_buckets)
+EOF
