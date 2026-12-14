@@ -8,9 +8,9 @@ Hostinger uses `secrets.placeholder.yaml` only so the template can be rendered a
 
 1. Generate an age key with `age-keygen -o ~/.config/sops/age/keys.txt`.
 2. Put its public recipient in `.sops.yaml` (`creation_rules[].age`). The rule must match `kubernetes/overlays/hostinger/secrets\.(placeholder|enc)\.yaml$`; alternatively export `AGE_RECIPIENT`.
-3. Replace every placeholder in `kubernetes/overlays/hostinger/secrets.placeholder.yaml` (Google OAuth, Grafana admin password and the two `ghcr-pull-secret` entries). The GHCR entries take a GitHub token with `read:packages`; `.dockerconfigjson` is a docker config for `ghcr.io` (`auth` is base64 of `username:token`).
+3. Replace every placeholder in `kubernetes/overlays/hostinger/secrets.placeholder.yaml` (Google OAuth, Grafana admin password, the `product-images-*` and `shop-images-*` MinIO credentials and the two `ghcr-pull-secret` entries). The GHCR entries take a GitHub token with `read:packages`; `.dockerconfigjson` is a docker config for `ghcr.io` (`auth` is base64 of `username:token`). The `product-images-*` and `shop-images-*` keys are the dedicated per-bucket credentials used by catalog-api and account-api; see [`product-images.md`](product-images.md) and [`shop-images.md`](shop-images.md).
 4. Run `AGE_RECIPIENT=age1... ./scripts/secrets/encrypt.sh`. It writes `kubernetes/overlays/hostinger/secrets.enc.yaml`.
-5. Restore the placeholder to `REPLACE_ME` with `git checkout -- kubernetes/overlays/hostinger/secrets.placeholder.yaml`. Commit `.sops.yaml` and `secrets.enc.yaml`; never commit plaintext or the private age key.
+5. Restore the placeholder to `REPLACE_ME` with `git checkout -- kubernetes/overlays/hostinger/secrets.placeholder.yaml`. Commit `.sops.yaml` and `secrets.enc.yaml`; never commit plaintext or the private age key. The encrypted file must include the `shop-images-access-key`/`shop-images-secret-key` keys so Hostinger delivers the shop credentials through the encrypted secret.
 6. The Hostinger kustomization does not include `secrets.placeholder.yaml`. Apply the decrypted secrets before the overlay:
 
    ```bash
