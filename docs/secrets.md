@@ -20,3 +20,5 @@ Hostinger uses `secrets.placeholder.yaml` only so the template can be rendered a
    ```
 
 Grafana's admin password is `grafana-admin-password` in `observability-secrets`.
+
+For the step-by-step procedure to update Hostinger secrets after the initial setup, see [`hostinger-secrets.md`](hostinger-secrets.md).
