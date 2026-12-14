@@ -13,7 +13,7 @@ Automatización de `fes-infra`, agrupada por responsabilidad. Cada script es inv
 | `build/` | Construcción de imágenes dentro de Minikube. |
 | `deploy/` | Despliegue del overlay de Minikube. |
 | `runtime/` | Scripts que corren dentro de los contenedores. |
-| `storage/` | Bucket y respaldo/restauración de imágenes de producto. |
+| `storage/` | Bucket y respaldo/restauración de imágenes de producto y de tienda. |
 | `databases/` | Respaldo y restauración de PostgreSQL. |
 | `secrets/` | Cifrado y carga de secretos. |
 | `checks/` | Diagnóstico, validación y pruebas de humo. |
@@ -36,9 +36,9 @@ Automatización de `fes-infra`, agrupada por responsabilidad. Cada script es inv
 | `deploy/hostinger-deploy.sh` | Aplica el overlay de Hostinger con las apps pausadas y las reanuda por lotes, sin bajar el servicio. |
 | `deploy/pin-image.sh` | Fija una imagen de Hostinger a un tag inmutable `sha-<commit>`. |
 | `runtime/java-dev-reload.sh` | Recarga Java dentro del contenedor (script montado, `#!/bin/sh`). |
-| `storage/ensure-bucket.sh` | Crea el bucket, la política y el usuario de product-images. |
-| `storage/backup-images.sh` | Espeja product-images de MinIO a la carpeta local. |
-| `storage/restore-images.sh` | Espeja la carpeta local al bucket product-images. |
+| `storage/ensure-bucket.sh` | Crea los buckets, las políticas y los usuarios de `product-images` y `shop-images`. |
+| `storage/backup-images.sh` | Espeja cada bucket de MinIO a su carpeta local (`media/images`, `media/shop-images`). |
+| `storage/restore-images.sh` | Espeja cada carpeta local a su bucket de MinIO. |
 | `databases/backup.sh` | Respalda las bases PostgreSQL a MinIO. |
 | `databases/restore.sh` | Restaura una base desde un objeto de MinIO. |
 | `secrets/encrypt.sh` | Cifra los secretos de Hostinger con SOPS + age. |

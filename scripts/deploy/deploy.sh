@@ -137,8 +137,8 @@ fi
 
 wait_rollout platform statefulset/minio 300s
 "$INFRA_ROOT/scripts/storage/ensure-bucket.sh"
-if [ -d "$WORKSPACE/media/images" ]; then
-  RESTORE_OVERWRITE=0 "$INFRA_ROOT/scripts/storage/restore-images.sh" || log_warn "Product image restore skipped."
+if [ -d "$WORKSPACE/media/images" ] || [ -d "$WORKSPACE/media/shop-images" ]; then
+  RESTORE_OVERWRITE=0 "$INFRA_ROOT/scripts/storage/restore-images.sh" || log_warn "Image restore skipped."
 fi
 wait_rollout observability deployment/otel-collector 300s
 wait_rollout observability deployment/prometheus 300s

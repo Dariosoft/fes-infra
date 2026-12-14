@@ -2,11 +2,15 @@
 . "$(dirname "$0")/../lib/common.sh"
 . "$(dirname "$0")/../lib/minio.sh"
 
-DEST=${PRODUCT_IMAGES_DIR:-"$WORKSPACE/media/images"}
-
-mkdir -p "$DEST"
-
 minio_forward
-mc mirror --overwrite "friendly/$MINIO_BUCKET" "$DEST" >/dev/null
 
-log_info "Product images mirrored to $DEST"
+while IFS= read -r key; do
+  bucket=$(minio_bucket_for "$key")
+  dest=$(minio_dir_for "$key")
+
+  mkdir -p "$dest"
+  mc mirror --overwrite "friendly/$bucket" "$dest" >/dev/null
+  log_info "$bucket mirrored to $dest"
+done <<EOF
+$(minio_buckets)
+EOF

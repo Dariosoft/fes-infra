@@ -93,7 +93,7 @@ Los recursos de Kubernetes se separan en los namespaces `apps`, `platform` y `ob
 
 ## Persistencia
 
-La conversación de diseño pidió **una instancia PostgreSQL con bases y usuarios separados por servicio Java**, para no compartir tablas entre bounded contexts. MinIO cubre almacenamiento de objetos compatible con S3 (hoy, backups; más adelante, imágenes de producto).
+La conversación de diseño pidió **una instancia PostgreSQL con bases y usuarios separados por servicio Java**, para no compartir tablas entre bounded contexts. MinIO cubre almacenamiento de objetos compatible con S3 (backups de PostgreSQL, imágenes de producto e imágenes de tienda).
 
 | Tecnología | Versión | Función en este proyecto | Documentación |
 |---|---|---|---|
@@ -101,7 +101,7 @@ La conversación de diseño pidió **una instancia PostgreSQL con bases y usuari
 | **PostgreSQL JDBC** | driver `org.postgresql:postgresql` (BOM de Spring) | Conexión `jdbc:postgresql://...` desde las APIs Java | [PostgreSQL JDBC](https://jdbc.postgresql.org/documentation/) |
 | **JDBC** | API de Java SE | Contrato de acceso SQL usado por Spring / Hibernate | [JDBC](https://docs.oracle.com/en/java/javase/25/docs/api/java.sql/java/sql/package-summary.html) |
 | **Flyway** | `flyway-core` + `flyway-database-postgresql` (BOM de Spring) | Migraciones SQL al arrancar las APIs Java (`V1__*.sql`) | [Flyway](https://documentation.red-gate.com/flyway) |
-| **MinIO** | `RELEASE.2025-10-15T17-29-55Z` (imagen compilada en `infra/images/minio`) | Object storage S3-compatible; bucket `backups`; consola en `:9001` | [MinIO](https://min.io/docs/minio/linux/index.html) |
+| **MinIO** | `RELEASE.2025-10-15T17-29-55Z` (imagen compilada en `infra/images/minio`) | Object storage S3-compatible; buckets `backups`, `product-images` y `shop-images`; consola en `:9001` | [MinIO](https://min.io/docs/minio/linux/index.html) |
 | **API S3** | protocolo de MinIO | Interfaz portable de objetos (la conversación la eligió para no acoplarse a un cloud) | [API S3](https://docs.aws.amazon.com/AmazonS3/latest/API/Welcome.html) |
 | **`pg_dump` / `pg_restore`** | herramientas de la imagen PostgreSQL; formato custom `-Fc` | Backup y restore por base hacia/desde MinIO | [pg_dump](https://www.postgresql.org/docs/18/app-pgdump.html) · [pg_restore](https://www.postgresql.org/docs/18/app-pgrestore.html) |
 | **`pg_isready`** | cliente PostgreSQL | Probes de liveness/readiness del StatefulSet | [pg_isready](https://www.postgresql.org/docs/18/app-pg-isready.html) |
@@ -434,8 +434,8 @@ Scripts en `infra/scripts/`:
 | `build/images.sh` | Build de las siete apps + MinIO en Minikube |
 | `deploy/deploy.sh` | Monta los checkouts locales, aplica el overlay de Minikube y espera los rollouts. El código se sirve desde esas carpetas; `FORCE_LIVE_BUILD=1` reconstruye las imágenes `:live` tras un cambio de dependencias |
 | `runtime/java-dev-reload.sh` | Recarga Java dentro del contenedor (script montado, `#!/bin/sh`) |
-| `storage/ensure-bucket.sh` | Aprovisiona el bucket, la política y el usuario de product-images |
-| `storage/backup-images.sh` / `storage/restore-images.sh` | `mc mirror` entre MinIO y la carpeta local de imágenes |
+| `storage/ensure-bucket.sh` | Aprovisiona el bucket, la política y el usuario de `product-images` y `shop-images` |
+| `storage/backup-images.sh` / `storage/restore-images.sh` | `mc mirror` entre MinIO y las carpetas locales de imágenes, una por bucket (`media/images` y `media/shop-images`) |
 | `databases/backup.sh` / `databases/restore.sh` | `pg_dump`/`pg_restore` vía MinIO |
 | `secrets/encrypt.sh` | SOPS + age para Hostinger |
 | `secrets/load-google-oauth.sh` | Carga el cliente OAuth de Google en `app-secrets` |

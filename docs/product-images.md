@@ -4,7 +4,7 @@ MinIO stores the product images in the `product-images` bucket. This document co
 manual configuration that is not generated from code: the local backup folder, the bucket, the
 least-privilege policy and the dedicated credentials.
 
-Related documents: [`secrets.md`](secrets.md), [`hostinger.md`](hostinger.md), [`backups.md`](backups.md).
+Related documents: [`secrets.md`](secrets.md), [`shop-images.md`](shop-images.md), [`hostinger.md`](hostinger.md), [`backups.md`](backups.md).
 
 The wiring lives in `kubernetes/base` (env and ConfigMap); the overlays only change the secret
 material.
@@ -34,11 +34,17 @@ target**, not the live backend.
 
 ## Local backup folder (Minikube)
 
-A reserved folder on the host keeps an on-demand copy of the bucket objects:
+A reserved folder on the host keeps an on-demand copy of the bucket objects. The provisioning and
+backup/restore scripts iterate the bucket registry in `scripts/lib/minio.sh`, so each bucket uses
+its own folder and objects are never mixed:
 
-| Where | Path |
-|-------|------|
-| Host (macOS) | `/Users/dariogutierrez/projects/friendly-e-shop/media/images` |
+| Bucket | Host (macOS) |
+|--------|--------------|
+| `product-images` | `/Users/dariogutierrez/projects/friendly-e-shop/media/images` |
+| `shop-images` | `/Users/dariogutierrez/projects/friendly-e-shop/media/shop-images` |
+
+`shop-images` is documented in [`shop-images.md`](shop-images.md); this file focuses on
+`product-images`.
 
 The application always reads and writes MinIO through its PVC; the folder is only touched by the
 backup and restore commands.
@@ -54,14 +60,17 @@ The backup and restore run automatically as part of the cluster lifecycle:
 You can also run them manually:
 
 ```bash
-make backup-images   # mirror the bucket to the folder (overwrite)
-make restore-images  # mirror the folder to the bucket (overwrite)
+make backup-images   # mirror each bucket to its folder (overwrite)
+make restore-images  # mirror each folder to its bucket (overwrite)
 ```
 
-Both commands open a temporary port-forward to `service/minio` and use `mc mirror`. Override the
-folder and bucket with `PRODUCT_IMAGES_DIR` and `PRODUCT_IMAGES_BUCKET`. The scripts read the root
-credentials from `platform-secrets` for administration only. `RESTORE_OVERWRITE=0` makes the
-restore copy only missing objects (this is what `make deploy` uses).
+Both commands iterate the bucket registry and open a temporary port-forward to `service/minio`
+using `mc mirror`, so `product-images` and `shop-images` are handled together without mixing
+objects. Override the folder and bucket per environment with `PRODUCT_IMAGES_DIR` /
+`PRODUCT_IMAGES_BUCKET` (products) and `SHOP_IMAGES_DIR` / `SHOP_IMAGES_BUCKET` (shop). The scripts
+read the root credentials from `platform-secrets` for administration only. `RESTORE_OVERWRITE=0`
+makes the restore copy only missing objects (this is what `make deploy` uses); a folder that does
+not exist is skipped with a warning.
 
 ## Bucket and least-privilege policy
 
