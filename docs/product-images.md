@@ -111,11 +111,15 @@ Repeating it never duplicates the bucket and never fails when the bucket, policy
 exist. It reads the root credentials from `platform-secrets` (administration only) and the
 dedicated credentials from `app-secrets`.
 
-### Hostinger: portable script (preferred)
+### Hostinger: automatic on deploy
 
-`scripts/storage/ensure-bucket.sh` works against any cluster because it uses `kubectl
-port-forward` and `mc`. After the platform is deployed and the secrets are applied, point
-`KUBECONFIG` at the production cluster and run it:
+`scripts/deploy/hostinger-deploy.sh` runs the same idempotent provisioning after MinIO is ready
+and before resuming the applications. In SSH mode it tunnels the MinIO service through the node
+and uses `mc` on the runner; the deploy workflow installs the pinned `mc` binary. No manual
+bucket creation is needed on a normal deploy.
+
+To repair a cluster without deploying, point `KUBECONFIG` at the production cluster and run the
+portable script:
 
 ```bash
 KUBECONFIG=~/.kube/friendly-e-shop.yaml ./scripts/storage/ensure-bucket.sh

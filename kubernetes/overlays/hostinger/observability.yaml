@@ -167,32 +167,6 @@ data:
       - {name: Loki, type: loki, uid: loki, url: http://loki:3100, access: proxy}
       - {name: Tempo, type: tempo, uid: tempo, url: http://tempo:3200, access: proxy, jsonData: {tracesToLogsV2: {datasourceUid: loki}, serviceMap: {datasourceUid: prometheus}}}
 ---
-apiVersion: v1
-kind: ConfigMap
-metadata: {name: grafana-dashboards, namespace: observability}
-data:
-  provider.yaml: |
-    apiVersion: 1
-    providers:
-      - name: Friendly E-Shop
-        folder: Friendly E-Shop
-        type: file
-        disableDeletion: true
-        options: {path: /var/lib/grafana/dashboards}
-  overview.json: |
-    {
-      "title": "Friendly E-Shop Overview",
-      "uid": "friendly-e-shop-overview",
-      "schemaVersion": 41,
-      "refresh": "30s",
-      "time": {"from": "now-1h", "to": "now"},
-      "panels": [
-        {"id": 1, "type": "timeseries", "title": "HTTP request rate", "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "targets": [{"expr": "sum by (application) (rate(http_server_requests_seconds_count[5m]))", "legendFormat": "{{application}}"}]},
-        {"id": 2, "type": "timeseries", "title": "JVM memory", "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0}, "datasource": {"type": "prometheus", "uid": "prometheus"}, "targets": [{"expr": "sum by (application) (jvm_memory_used_bytes)", "legendFormat": "{{application}}"}]},
-        {"id": 3, "type": "logs", "title": "Application logs", "gridPos": {"h": 10, "w": 24, "x": 0, "y": 8}, "datasource": {"type": "loki", "uid": "loki"}, "targets": [{"expr": "{service_namespace=\"friendly-e-shop\"}"}]}
-      ]
-    }
----
 apiVersion: apps/v1
 kind: Deployment
 metadata: {name: grafana, namespace: observability}

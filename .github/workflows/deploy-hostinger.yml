@@ -46,6 +46,8 @@ env:
   KUBECTL_VERSION: v1.37.1
   SOPS_VERSION: 3.13.3
   CONFTEST_VERSION: 0.71.1
+  MC_VERSION: RELEASE.2025-08-13T08-35-41Z
+  MC_SHA256: 01f866e9c5f9b87c2b09116fa5d7c06695b106242d829a8bb32990c00312e891
 
 jobs:
   deploy:
@@ -70,6 +72,10 @@ jobs:
           curl -fsSL "https://github.com/open-policy-agent/conftest/releases/download/v${CONFTEST_VERSION}/conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz" \
             | tar -xz -C /tmp conftest
           sudo install -m 0755 /tmp/conftest /usr/local/bin/conftest
+          curl -fsSL "https://github.com/minio/mc/releases/download/${MC_VERSION}/mc.linux-amd64.${MC_VERSION}" \
+            -o /tmp/mc
+          echo "${MC_SHA256}  /tmp/mc" | sha256sum -c -
+          sudo install -m 0755 /tmp/mc /usr/local/bin/mc
           pip install --quiet pyyaml
 
       - name: Preflight policies and cross-references

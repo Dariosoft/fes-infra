@@ -70,7 +70,8 @@ The dedicated credentials are **not** the MinIO root credentials, which stay onl
 Following the spec, nothing is invented:
 
 - If the bucket does not exist, `scripts/storage/ensure-bucket.sh` creates it on deploy (Minikube)
-  or you create it with `mc mb` (Hostinger).
+  and `scripts/deploy/hostinger-deploy.sh` runs the same provisioning over the cluster before
+  resuming the applications (Hostinger).
 - If `shop-images-access-key` / `shop-images-secret-key` are missing from `app-secrets`,
   `ensure-bucket.sh` creates the bucket and policy, warns, and continues **without** inventing
   credentials. account-api will not receive valid S3 credentials until the operator sets them and
@@ -95,11 +96,15 @@ credentials from `platform-secrets` (administration only) and the dedicated cred
 ./scripts/storage/ensure-bucket.sh
 ```
 
-### Hostinger: portable script (preferred)
+### Hostinger: automatic on deploy
 
-The same script works against any cluster because it uses `kubectl port-forward` and `mc`. After
-the platform is deployed and the secrets are applied, point `KUBECONFIG` at the production
-cluster and run it:
+`scripts/deploy/hostinger-deploy.sh` runs the same idempotent provisioning after MinIO is ready
+and before resuming the applications. In SSH mode it tunnels the MinIO service through the node
+and uses `mc` on the runner; the deploy workflow installs the pinned `mc` binary. No manual
+bucket creation is needed on a normal deploy.
+
+To repair a cluster without deploying, point `KUBECONFIG` at the production cluster and run the
+portable script:
 
 ```bash
 KUBECONFIG=~/.kube/friendly-e-shop.yaml ./scripts/storage/ensure-bucket.sh

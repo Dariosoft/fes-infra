@@ -211,10 +211,11 @@ Grafana's admin user is `admin`; the password is the `grafana-admin-password` ke
 
 After the first manual rollout, production is deployed by merging to `main` in
 `fes-infra`. The workflow `.github/workflows/deploy-hostinger.yml` connects over
-SSH, applies the overlay with the applications paused and resumes them in
-batches. Application repositories publish an immutable `sha-<commit>` image and
-open a pull request that pins it. See `docs/ci-cd.md` for the branch model, the
-SSH deploy user and the required GitHub secrets.
+SSH, applies the overlay with the applications paused, ensures the MinIO buckets,
+policies and dedicated users (`product-images` and `shop-images`), and resumes the
+applications in batches. Application repositories publish an immutable
+`sha-<commit>` image and open a pull request that pins it. See `docs/ci-cd.md` for
+the branch model, the SSH deploy user and the required GitHub secrets.
 
 PostgreSQL on Hostinger uses the Debian image (`postgres:18.4`) with `io_method=sync` and
 TCP probes (`postgresql-startup-patch.yaml`). The Alpine variant's `postgres` UID (70) conflicts

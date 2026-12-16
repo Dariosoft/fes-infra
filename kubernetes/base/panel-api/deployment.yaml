@@ -20,6 +20,9 @@ spec:
           ports: [{name: http, containerPort: 8000}]
           envFrom: [{configMapRef: {name: panel-api-config}}]
           env:
+            - {name: ACCOUNT_API_TIMEOUT_SECONDS, value: "15"}
+            - {name: CATALOG_API_TIMEOUT_SECONDS, value: "15"}
+            - {name: ANALYTICS_API_TIMEOUT_SECONDS, value: "15"}
             - {name: DJANGO_SECRET_KEY, valueFrom: {secretKeyRef: {name: app-secrets, key: django-secret-key}}}
           startupProbe: {httpGet: {path: /health/live, port: http}, failureThreshold: 30, periodSeconds: 5}
           readinessProbe: {httpGet: {path: /health/ready, port: http}, periodSeconds: 10}
