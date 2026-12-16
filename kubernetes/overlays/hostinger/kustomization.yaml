@@ -11,6 +11,12 @@ resources:
   - network-policy.yaml
   - cert-manager.yaml
   - observability.yaml
+configMapGenerator:
+  - name: grafana-dashboards
+    namespace: observability
+    files:
+      - provider.yaml=grafana/provider.yaml
+      - overview.json=grafana/overview.json
 patches:
   - path: otel-config-patch.yaml
   - path: account-api-env-patch.yaml

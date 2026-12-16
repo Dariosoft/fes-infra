@@ -13,6 +13,11 @@ configMapGenerator:
       - reload.sh=../../../scripts/runtime/java-dev-reload.sh
     options:
       disableNameSuffixHash: true
+  - name: grafana-dashboards
+    namespace: observability
+    files:
+      - provider.yaml=resources/grafana/provider.yaml
+      - overview.json=resources/grafana/overview.json
 patches:
   - path: patches/shared/otel-config-patch.yaml
   - path: patches/shared/apps-namespace.yaml

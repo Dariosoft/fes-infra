@@ -33,12 +33,14 @@ spec:
             - {name: S3_SECRET_KEY, valueFrom: {secretKeyRef: {name: app-secrets, key: shop-images-secret-key}}}
             - name: OTEL_RESOURCE_ATTRIBUTES
               value: "deployment.environment=base,service.namespace=friendly-e-shop"
+            - name: JAVA_TOOL_OPTIONS
+              value: "-XX:MaxRAMPercentage=75 -XX:+UseContainerSupport -XX:+UseG1GC"
           startupProbe: {httpGet: {path: /actuator/health/liveness, port: http}, failureThreshold: 30, periodSeconds: 5}
           readinessProbe: {httpGet: {path: /actuator/health/readiness, port: http}, periodSeconds: 10}
           livenessProbe: {httpGet: {path: /actuator/health/liveness, port: http}, periodSeconds: 20}
           resources:
             requests: {cpu: 100m, memory: 256Mi}
-            limits: {cpu: 500m, memory: 512Mi}
+            limits: {cpu: "1", memory: 768Mi}
           securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}, readOnlyRootFilesystem: true, runAsUser: 10001}
           volumeMounts: [{name: tmp, mountPath: /tmp}]
       volumes: [{name: tmp, emptyDir: {}}]

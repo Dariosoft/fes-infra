@@ -23,6 +23,8 @@
 #   DEPLOY_REMOTE_KUBECONFIG kubeconfig on the node (default /home/deploy/.kube/config).
 #   HOSTINGER_BATCHES_FILE   batch file (default scripts/deploy/hostinger-batches.conf).
 #   KUBE_CONTEXT             kubectl context for the local mode.
+#   MINIO_FORWARD_PORT       local port for the temporary MinIO port-forward (default 19001).
+#   HOSTINGER_MINIO_REMOTE_PORT remote node port used over SSH (default 19001).
 #   SECRETS_FILE             SOPS-encrypted secrets to apply before the overlay.
 #   SOPS_AGE_KEY_FILE        age key used by sops (CI writes it from a secret).
 #   ROLLOUT_TIMEOUT          per-application timeout (default 900s).
@@ -34,6 +36,8 @@
 #   SMOKE_CATALOG_URL        public catalog URL used by the smoke test.
 
 . "$(dirname "$0")/../lib/common.sh"
+MINIO_FORWARD_PORT=${MINIO_FORWARD_PORT:-19001}
+. "$(dirname "$0")/../lib/minio.sh"
 
 DEPLOY_SSH_HOST=${DEPLOY_SSH_HOST:-}
 DEPLOY_SSH_USER=${DEPLOY_SSH_USER:-}
@@ -58,22 +62,30 @@ APP_BATCHES=()
 CHANGED_SERVICES=()
 OVERLAY_APPLIED=0
 TMP_OVERLAY="$INFRA_ROOT/kubernetes/overlays/.hostinger-deploy-$$"
+DEPLOY_SSH_TARGET=""
+DEPLOY_SSH_ARGS=()
+MINIO_FORWARD_PIDS=()
+
+configure_ssh() {
+  if [[ -n "$DEPLOY_SSH_HOST" ]]; then
+    DEPLOY_SSH_TARGET="$DEPLOY_SSH_HOST"
+    if [[ -n "$DEPLOY_SSH_USER" ]]; then
+      DEPLOY_SSH_TARGET="$DEPLOY_SSH_USER@$DEPLOY_SSH_HOST"
+    fi
+    DEPLOY_SSH_ARGS=(-o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -p "$DEPLOY_SSH_PORT")
+    if [[ -n "$DEPLOY_SSH_KEY" ]]; then
+      DEPLOY_SSH_ARGS+=(-i "$DEPLOY_SSH_KEY")
+    fi
+  fi
+}
 
 # Runs kubectl locally or on the Hostinger node through SSH. With SSH the
 # kubeconfig lives on the node and the runner only needs the private key.
 _kubectl() {
   if [[ -n "$DEPLOY_SSH_HOST" ]]; then
-    local target=$DEPLOY_SSH_HOST
-    if [[ -n "$DEPLOY_SSH_USER" ]]; then
-      target="$DEPLOY_SSH_USER@$DEPLOY_SSH_HOST"
-    fi
-    local ssh_args=(-o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -p "$DEPLOY_SSH_PORT")
-    if [[ -n "$DEPLOY_SSH_KEY" ]]; then
-      ssh_args+=(-i "$DEPLOY_SSH_KEY")
-    fi
     # The K3s kubectl symlink defaults to /etc/rancher/k3s/k3s.yaml, which only
     # root can read. Point it at the deploy user's own copy.
-    ssh "${ssh_args[@]}" "$target" env "KUBECONFIG=$DEPLOY_REMOTE_KUBECONFIG" "$DEPLOY_KUBECTL" "$@"
+    ssh "${DEPLOY_SSH_ARGS[@]}" "$DEPLOY_SSH_TARGET" env "KUBECONFIG=$DEPLOY_REMOTE_KUBECONFIG" "$DEPLOY_KUBECTL" "$@"
     return
   fi
 
@@ -82,6 +94,57 @@ _kubectl() {
   else
     kubectl "$@"
   fi
+}
+
+minio_app_secret() {
+  local key="$1"
+  _kubectl -n apps get secret app-secrets -o jsonpath="{.data.${key}}" 2>/dev/null \
+    | openssl base64 -d -A 2>/dev/null || true
+}
+
+minio_stop() {
+  local pid
+  if [[ ${#MINIO_FORWARD_PIDS[@]} -gt 0 ]]; then
+    for pid in "${MINIO_FORWARD_PIDS[@]}"; do
+      kill "$pid" 2>/dev/null || true
+    done
+  fi
+  MINIO_FORWARD_PIDS=()
+}
+
+minio_forward() {
+  local port=${1:-$MINIO_FORWARD_PORT}
+  local remote_port=${HOSTINGER_MINIO_REMOTE_PORT:-19001}
+  local user password forward_log
+  forward_log="${TMPDIR:-/tmp}/friendly-e-shop-hostinger-minio-forward.log"
+
+  user=$(_kubectl -n platform get secret platform-secrets -o jsonpath='{.data.minio-root-user}' | openssl base64 -d -A)
+  password=$(_kubectl -n platform get secret platform-secrets -o jsonpath='{.data.minio-root-password}' | openssl base64 -d -A)
+
+  if [[ -n "$DEPLOY_SSH_HOST" ]]; then
+    ssh "${DEPLOY_SSH_ARGS[@]}" "$DEPLOY_SSH_TARGET" \
+      env "KUBECONFIG=$DEPLOY_REMOTE_KUBECONFIG" "$DEPLOY_KUBECTL" \
+      -n platform port-forward --address 127.0.0.1 service/minio "${remote_port}:9000" \
+      >"$forward_log" 2>&1 &
+    MINIO_FORWARD_PIDS+=("$!")
+    ssh "${DEPLOY_SSH_ARGS[@]}" -o ExitOnForwardFailure=yes -N \
+      -L "127.0.0.1:${port}:127.0.0.1:${remote_port}" \
+      "$DEPLOY_SSH_TARGET" >"$forward_log.ssh" 2>&1 &
+    MINIO_FORWARD_PIDS+=("$!")
+  else
+    _kubectl -n platform port-forward --address 127.0.0.1 service/minio "${port}:9000" \
+      >"$forward_log" 2>&1 &
+    MINIO_FORWARD_PIDS+=("$!")
+  fi
+
+  for _ in $(seq 1 30); do
+    if mc alias set friendly "http://127.0.0.1:${port}" "$user" "$password" >/dev/null 2>&1; then
+      return 0
+    fi
+    sleep 1
+  done
+  log_error "MinIO port-forward did not become ready; see $forward_log"
+  return 1
 }
 
 parse_batches() {
@@ -157,6 +220,7 @@ on_exit() {
     # pods but silently ignores every later template change.
     resume_all_applications
   fi
+  minio_stop
   rm -rf "$TMP_OVERLAY"
 }
 trap on_exit EXIT
@@ -199,6 +263,10 @@ if [[ -n "$MODE" ]]; then
   exit 1
 fi
 
+configure_ssh
+require_cmd mc
+require_cmd openssl
+
 log_info "Applying namespaces"
 # Pipe the local file: when kubectl runs on the node over SSH, a local path on
 # the runner does not exist there.
@@ -239,6 +307,14 @@ log_info "Waiting for platform data stores"
 for name in postgresql rabbitmq kafka minio; do
   _kubectl -n platform rollout status "statefulset/$name" --timeout="$PLATFORM_TIMEOUT"
 done
+
+log_info "Ensuring MinIO buckets, policies and users"
+if ! minio_forward; then
+  log_error "Could not reach MinIO through the temporary port-forward"
+  exit 1
+fi
+minio_ensure_buckets
+minio_stop
 
 log_info "Waiting for topology jobs"
 for job in rabbitmq-topology kafka-topology; do
