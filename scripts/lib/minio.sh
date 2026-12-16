@@ -89,7 +89,7 @@ minio_ensure_buckets() {
   local policy_file key bucket policy access_name secret_name access_key secret_key
   policy_file=$(mktemp)
 
-  while IFS= read -r key; do
+  for key in "${MINIO_BUCKETS[@]}"; do
     bucket=$(minio_bucket_for "$key")
     policy=$(minio_policy_for "$key")
 
@@ -122,9 +122,7 @@ minio_ensure_buckets() {
     mc admin policy attach friendly "$policy" --user "$access_key" >/dev/null 2>&1 || true
 
     log_info "User $access_key (policy $policy) is ready in MinIO."
-  done <<EOF
-$(minio_buckets)
-EOF
+  done
 
   rm -f "$policy_file"
 }

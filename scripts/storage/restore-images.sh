@@ -9,7 +9,7 @@ fi
 
 minio_forward
 
-while IFS= read -r key; do
+for key in "${MINIO_BUCKETS[@]}"; do
   bucket=$(minio_bucket_for "$key")
   src=$(minio_dir_for "$key")
 
@@ -25,6 +25,4 @@ while IFS= read -r key; do
     mc mirror "$src" "friendly/$bucket" >/dev/null
   fi
   log_info "$bucket restored from $src"
-done <<EOF
-$(minio_buckets)
-EOF
+done
