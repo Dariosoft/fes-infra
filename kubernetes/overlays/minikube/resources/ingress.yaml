@@ -33,7 +33,9 @@ kind: Ingress
 metadata:
   name: api
   namespace: apps
-  annotations: {nginx.ingress.kubernetes.io/ssl-redirect: "false"}
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/proxy-body-size: "110m"
 spec:
   ingressClassName: nginx
   tls:
