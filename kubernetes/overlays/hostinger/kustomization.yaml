@@ -31,7 +31,7 @@ patches:
     path: image-pull-secrets-patch.yaml
 images:
   - {name: friendly-e-shop/account-api, newName: ghcr.io/dariosoft/account-api, newTag: sha-b3a3ed1a137c925106b5c8a855e8b84848fdee9a}
-  - {name: friendly-e-shop/catalog-api, newName: ghcr.io/dariosoft/catalog-api, newTag: sha-72808c90619f32dcd48bf2818b9b6a142bbcd89d}
+  - {name: friendly-e-shop/catalog-api, newName: ghcr.io/dariosoft/catalog-api, newTag: sha-7a72bfb29a32a25da60ad39f85dca8df8d25c3cf}
   - {name: friendly-e-shop/order-api, newName: ghcr.io/dariosoft/order-api, newTag: sha-c8a7e5dffb22d84c7f766afd3567bca864fc946e}
   - {name: friendly-e-shop/payment-api, newName: ghcr.io/dariosoft/payment-api, newTag: sha-18cea7ef451535310bf53f5907724cb5f2f37aba}
   - {name: friendly-e-shop/analytics-api, newName: ghcr.io/dariosoft/analytics-api, newTag: sha-9031431939afda6eff01c24f99987fb980157cdb}
