@@ -38,5 +38,5 @@ images:
   - {name: friendly-e-shop/notifications-api, newName: ghcr.io/dariosoft/notifications-api, newTag: sha-4fd7b62bf326f7b683955ff283bcaef4a34e2690}
   - {name: friendly-e-shop/panel-api, newName: ghcr.io/dariosoft/panel-api, newTag: sha-fc77ccbda6c4246acdabb0d20d6e1c547471d712}
   - {name: friendly-e-shop/client-web, newName: ghcr.io/dariosoft/client-web, newTag: sha-6437c109d9e2752fd915e21b70e2be6254b1bb18}
-  - {name: friendly-e-shop/panel-web, newName: ghcr.io/dariosoft/panel-web, newTag: sha-78cd18c03b32bcd6417144fbb79587176476d43c}
+  - {name: friendly-e-shop/panel-web, newName: ghcr.io/dariosoft/panel-web, newTag: sha-0a1c66b74fa335e1a4bb3bbbe727ec26bfa33aff}
   - {name: friendly-e-shop/minio, newName: ghcr.io/dariosoft/minio, newTag: RELEASE.2025-10-15T17-29-55Z}
