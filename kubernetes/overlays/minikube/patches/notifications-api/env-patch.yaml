@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notifications-api
+  namespace: apps
+spec:
+  template:
+    spec:
+      containers:
+        - name: notifications-api
+          env:
+            - name: SMTP_HOST
+              value: mailpit.platform.svc.cluster.local
+            - name: SMTP_PORT
+              value: "1025"
+            - name: SMTP_STARTTLS
+              value: "false"
+            - name: SMTP_USERNAME
+              $patch: delete
+            - name: SMTP_PASSWORD
+              $patch: delete

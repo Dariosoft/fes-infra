@@ -23,5 +23,5 @@ log_info "Cluster namespaces are ready."
 
 ip=$(minikube --profile "$PROFILE" ip)
 log_info "Minikube node IP: $ip"
-log_info "On macOS with the Docker driver, run 'minikube tunnel -p $PROFILE' and map the local names to 127.0.0.1."
-log_info "127.0.0.1 market.friendly-e-shop.duckdns.org panel.friendly-e-shop.duckdns.org api.friendly-e-shop.duckdns.org grafana.friendly-e-shop.test"
+log_info "Run 'make tunnel' to map these local names to 127.0.0.1 and forward the local Ingress:"
+log_info "market.friendly-e-shop.duckdns.org panel.friendly-e-shop.duckdns.org api.friendly-e-shop.duckdns.org grafana.friendly-e-shop.test mailpit.friendly-e-shop.test"

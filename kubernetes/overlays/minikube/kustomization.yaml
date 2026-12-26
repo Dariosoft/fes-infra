@@ -6,6 +6,7 @@ resources:
   - resources/ingress.yaml
   - resources/network-policies.yaml
   - resources/observability-local.yaml
+  - resources/mailpit.yaml
 configMapGenerator:
   - name: java-dev-reload
     namespace: apps
@@ -33,6 +34,7 @@ patches:
   - path: patches/payment-api/live.yaml
   - path: patches/analytics-api/debug.yaml
   - path: patches/analytics-api/live.yaml
+  - path: patches/notifications-api/env-patch.yaml
   - path: patches/notifications-api/debug.yaml
   - path: patches/notifications-api/live.yaml
   - path: patches/panel-api/env-patch.yaml
