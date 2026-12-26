@@ -30,13 +30,13 @@ patches:
   - target: {kind: StatefulSet, name: minio, namespace: platform}
     path: image-pull-secrets-patch.yaml
 images:
-  - {name: friendly-e-shop/account-api, newName: ghcr.io/dariosoft/account-api, newTag: sha-b3a3ed1a137c925106b5c8a855e8b84848fdee9a}
-  - {name: friendly-e-shop/catalog-api, newName: ghcr.io/dariosoft/catalog-api, newTag: sha-72808c90619f32dcd48bf2818b9b6a142bbcd89d}
+  - {name: friendly-e-shop/account-api, newName: ghcr.io/dariosoft/account-api, newTag: sha-c6bdaa5fb947bb10328bff6ecdfa15ff2f3e4d46}
+  - {name: friendly-e-shop/catalog-api, newName: ghcr.io/dariosoft/catalog-api, newTag: sha-7a72bfb29a32a25da60ad39f85dca8df8d25c3cf}
   - {name: friendly-e-shop/order-api, newName: ghcr.io/dariosoft/order-api, newTag: sha-c8a7e5dffb22d84c7f766afd3567bca864fc946e}
   - {name: friendly-e-shop/payment-api, newName: ghcr.io/dariosoft/payment-api, newTag: sha-18cea7ef451535310bf53f5907724cb5f2f37aba}
   - {name: friendly-e-shop/analytics-api, newName: ghcr.io/dariosoft/analytics-api, newTag: sha-9031431939afda6eff01c24f99987fb980157cdb}
   - {name: friendly-e-shop/notifications-api, newName: ghcr.io/dariosoft/notifications-api, newTag: sha-4fd7b62bf326f7b683955ff283bcaef4a34e2690}
-  - {name: friendly-e-shop/panel-api, newName: ghcr.io/dariosoft/panel-api, newTag: sha-925df642808a9e3d93883fedd3b0a7a0179b754d}
   - {name: friendly-e-shop/client-web, newName: ghcr.io/dariosoft/client-web, newTag: sha-5cbc2a687240f3d8c344638993550a5aa0c84ba2}
-  - {name: friendly-e-shop/panel-web, newName: ghcr.io/dariosoft/panel-web, newTag: sha-78cd18c03b32bcd6417144fbb79587176476d43c}
+  - {name: friendly-e-shop/panel-api, newName: ghcr.io/dariosoft/panel-api, newTag: sha-fc77ccbda6c4246acdabb0d20d6e1c547471d712}
+  - {name: friendly-e-shop/panel-web, newName: ghcr.io/dariosoft/panel-web, newTag: sha-0a1c66b74fa335e1a4bb3bbbe727ec26bfa33aff}
   - {name: friendly-e-shop/minio, newName: ghcr.io/dariosoft/minio, newTag: RELEASE.2025-10-15T17-29-55Z}
