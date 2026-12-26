@@ -6,11 +6,13 @@ A real Google OAuth client can live as `client_secret_*.apps.googleusercontent.c
 
 Hostinger uses `secrets.placeholder.yaml` only so the template can be rendered and validated. Do not deploy those values. That includes `google-client-id` and `google-client-secret`: production values must never sit in cleartext in the versioned deploy source of truth.
 
+The SMTP keys `smtp-username` and `smtp-password` in `app-secrets` follow the same flow: production values are Brevo SMTP credentials. See [`email-smtp.md`](email-smtp.md) for the manual Brevo procedure, DNS setup and restarting the `notifications-api` pods after applying the secret.
+
 1. Generate an age key with `age-keygen -o ~/.config/sops/age/keys.txt`.
 2. Put its public recipient in `.sops.yaml` (`creation_rules[].age`). The rule must match `kubernetes/overlays/hostinger/secrets\.(placeholder|enc)\.yaml$`; alternatively export `AGE_RECIPIENT`.
-3. Replace every placeholder in `kubernetes/overlays/hostinger/secrets.placeholder.yaml` (Google OAuth, Grafana admin password, the `product-images-*` and `shop-images-*` MinIO credentials and the two `ghcr-pull-secret` entries). The GHCR entries take a GitHub token with `read:packages`; `.dockerconfigjson` is a docker config for `ghcr.io` (`auth` is base64 of `username:token`). The `product-images-*` and `shop-images-*` keys are the dedicated per-bucket credentials used by catalog-api and account-api; see [`product-images.md`](product-images.md) and [`shop-images.md`](shop-images.md).
+3. Replace every placeholder in `kubernetes/overlays/hostinger/secrets.placeholder.yaml` (Google OAuth, Grafana admin password, the `product-images-*` and `shop-images-*` MinIO credentials, the Brevo SMTP credentials `smtp-username`/`smtp-password` and the two `ghcr-pull-secret` entries). The GHCR entries take a GitHub token with `read:packages`; `.dockerconfigjson` is a docker config for `ghcr.io` (`auth` is base64 of `username:token`). The `product-images-*` and `shop-images-*` keys are the dedicated per-bucket credentials used by catalog-api and account-api; see [`product-images.md`](product-images.md) and [`shop-images.md`](shop-images.md).
 4. Run `AGE_RECIPIENT=age1... ./scripts/secrets/encrypt.sh`. It writes `kubernetes/overlays/hostinger/secrets.enc.yaml`.
-5. Restore the placeholder to `REPLACE_ME` with `git checkout -- kubernetes/overlays/hostinger/secrets.placeholder.yaml`. Commit `.sops.yaml` and `secrets.enc.yaml`; never commit plaintext or the private age key. The encrypted file must include the `shop-images-access-key`/`shop-images-secret-key` keys so Hostinger delivers the shop credentials through the encrypted secret.
+5. Restore the placeholder to `REPLACE_ME` with `git checkout -- kubernetes/overlays/hostinger/secrets.placeholder.yaml`. Commit `.sops.yaml` and `secrets.enc.yaml`; never commit plaintext or the private age key. The encrypted file must include the `shop-images-access-key`/`shop-images-secret-key` keys so Hostinger delivers the shop credentials through the encrypted secret, and the `smtp-username`/`smtp-password` keys so Hostinger delivers the Brevo SMTP credentials; see [`email-smtp.md`](email-smtp.md) for the step-by-step SMTP update and `notifications-api` pod restart.
 6. The Hostinger kustomization does not include `secrets.placeholder.yaml`. Apply the decrypted secrets before the overlay:
 
    ```bash
@@ -21,4 +23,4 @@ Hostinger uses `secrets.placeholder.yaml` only so the template can be rendered a
 
 Grafana's admin password is `grafana-admin-password` in `observability-secrets`.
 
-For the step-by-step procedure to update Hostinger secrets after the initial setup, see [`hostinger-secrets.md`](hostinger-secrets.md).
+For the step-by-step procedure to update Hostinger secrets after the initial setup, see [`hostinger-secrets.md`](hostinger-secrets.md). For the Brevo SMTP credentials and the `notifications-api` restart, see [`email-smtp.md`](email-smtp.md).
