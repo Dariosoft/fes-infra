@@ -91,20 +91,22 @@ manual en el proveedor de DNS.
 Mailpit solo existe en el overlay de Minikube, en el namespace `platform`, y no se despliega en
 Hostinger. Captura los correos en memoria/almacenamiento efímero: al reiniciar el pod se pierden.
 
-- **UI**: `http://mailpit.friendly-e-shop.test`. Mapea `mailpit.friendly-e-shop.test` a
-  `127.0.0.1` en `/etc/hosts` (también lo recuerda `make minikube-create` y el `README.md`) y
-  ejecuta:
+- **UI**: `http://mailpit.friendly-e-shop.test`. Ejecuta:
 
   ```bash
-  minikube tunnel -p friendly-e-shop
+  make tunnel
   ```
+
+  `make tunnel` mapea `mailpit.friendly-e-shop.test` (junto con los demás hosts locales) a
+  `127.0.0.1` en `/etc/hosts` y reenvía el Ingress local. También lo recuerda
+  `make minikube-create` y el `README.md`.
 
 - **SMTP interno**: `mailpit.platform.svc.cluster.local:1025`, sin usuario ni contraseña y con
   STARTTLS desactivado. `notifications-api` en Minikube ya recibe esa configuración mediante el
   parche del overlay.
 - **Acceso de red**: solo `apps` puede alcanzar TCP `1025` (SMTP) y solo `ingress-nginx` puede
   alcanzar TCP `8025` (UI). El puerto `1025` no se publica por Ingress ni fuera del clúster.
-- **Alternativa con port-forward** (sin `minikube tunnel` ni `/etc/hosts`):
+- **Alternativa con port-forward** (sin `make tunnel` ni `/etc/hosts`):
 
   ```bash
   kubectl -n platform port-forward service/mailpit 8025:8025
@@ -214,7 +216,7 @@ Verificación de Mailpit local (API y UI):
 kubectl -n platform get pod -l app.kubernetes.io/name=mailpit
 kubectl -n platform port-forward service/mailpit 8025:8025
 curl -s http://127.0.0.1:8025/api/v1/messages
-# UI: http://mailpit.friendly-e-shop.test (con el mapeo a 127.0.0.1 y minikube tunnel)
+# UI: http://mailpit.friendly-e-shop.test (con make tunnel)
 ```
 
 Comprueba que no se versionan credenciales SMTP en claro:
