@@ -33,6 +33,7 @@ data:
         ("orders", "topic"),
         ("stock", "topic"),
         ("payments", "topic"),
+        ("accounts", "topic"),
     )
 
     QUEUES = (
@@ -128,6 +129,25 @@ data:
             "stock.release.dlq",
             {"x-message-ttl": 1209600000},
         ),
+        (
+            "account.email",
+            {
+                "x-dead-letter-exchange": DEFAULT_EXCHANGE,
+                "x-dead-letter-routing-key": "account.email.retry",
+            },
+        ),
+        (
+            "account.email.retry",
+            {
+                "x-message-ttl": 30000,
+                "x-dead-letter-exchange": DEFAULT_EXCHANGE,
+                "x-dead-letter-routing-key": "account.email",
+            },
+        ),
+        (
+            "account.email.dlq",
+            {"x-message-ttl": 1209600000},
+        ),
     )
 
     BINDINGS = (
@@ -137,6 +157,7 @@ data:
         ("order.stock-results", "stock", "stock.rejected"),
         ("payment.process", "payments", "payment.process"),
         ("stock.release", "orders", "stock.release"),
+        ("account.email", "accounts", "account.email"),
     )
 
 
