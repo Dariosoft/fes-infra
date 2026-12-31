@@ -70,6 +70,13 @@ spec:
             - {name: SMTP_FROM, value: no-reply@friendly-e-shop.cloud}
             - {name: SMTP_FROM_NAME, value: Friendly E-Shop}
             - {name: SMTP_STARTTLS, value: "true"}
+            - {name: ACCOUNT_API_BASE_URL, value: http://account-api.apps.svc.cluster.local:8080}
+            - {name: PUBLIC_STORE_BASE_URL, value: https://market.friendly-e-shop.cloud}
+            - {name: WHATSAPP_API_BASE_URL, value: https://graph.facebook.com}
+            - {name: WHATSAPP_PHONE_NUMBER_ID, value: REPLACE_ME}
+            - {name: WHATSAPP_TEMPLATE_NAME, value: order_placed}
+            - {name: WHATSAPP_TEMPLATE_LANGUAGE, value: es_AR}
+            - {name: WHATSAPP_ACCESS_TOKEN, valueFrom: {secretKeyRef: {name: app-secrets, key: whatsapp-access-token}}}
             - name: OTEL_RESOURCE_ATTRIBUTES
               value: "deployment.environment=base,service.namespace=friendly-e-shop"
             - name: JAVA_TOOL_OPTIONS

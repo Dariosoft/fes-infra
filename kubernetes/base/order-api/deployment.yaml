@@ -63,6 +63,8 @@ spec:
             - {name: RABBITMQ_USERNAME, value: app}
             - {name: RABBITMQ_PASSWORD, valueFrom: {secretKeyRef: {name: app-secrets, key: rabbitmq-password}}}
             - {name: KAFKA_BOOTSTRAP_SERVERS, value: kafka.platform.svc.cluster.local:9092}
+            - {name: ACCOUNT_API_BASE_URL, value: http://account-api.apps.svc.cluster.local:8080}
+            - {name: CATALOG_API_BASE_URL, value: http://catalog-api.apps.svc.cluster.local:8080}
             - name: OTEL_RESOURCE_ATTRIBUTES
               value: "deployment.environment=base,service.namespace=friendly-e-shop"
             - name: JAVA_TOOL_OPTIONS

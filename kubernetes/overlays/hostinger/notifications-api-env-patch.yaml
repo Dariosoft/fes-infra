@@ -1,0 +1,13 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notifications-api
+  namespace: apps
+spec:
+  template:
+    spec:
+      containers:
+        - name: notifications-api
+          env:
+            - name: WHATSAPP_PHONE_NUMBER_ID
+              value: REPLACE_ME
